@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_artifact_requirement-confirmation-checklist_draft_20260421081929",
+  "event_type": "artifact_status_changed",
+  "actor": "ai",
+  "at": "2026-04-21T08:19:29Z",
+  "note": "需求确认清单已生成，等待人工确认。",
+  "artifact_id": "requirement_confirmation_checklist",
+  "artifact_status": "draft",
+  "title": "需求确认清单",
+  "path": "docs/helloworld/requirement-confirmation.md",
+  "produced_by": "template.requirement-confirmation-checklist"
+}

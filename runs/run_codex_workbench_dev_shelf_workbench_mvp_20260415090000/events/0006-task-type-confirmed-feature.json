@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_task-type_confirmed_feature_20260415022837",
+  "event_type": "task_type_classified",
+  "actor": "human",
+  "at": "2026-04-15T02:28:37Z",
+  "note": "开发者确认按 feature 类型推进。",
+  "task_type_status": "confirmed",
+  "task_type": "feature",
+  "suggested_task_type": "feature",
+  "task_type_reason": "开发者确认这是在已有 codex-workbench 项目上补齐 dev-shelf 流程工作台能力。",
+  "task_type_description": "适合在现有项目中新增能力、扩展流程或补齐一段功能链路。",
+  "project_context": "existing_project",
+  "requires_existing_project_analysis": true
+}

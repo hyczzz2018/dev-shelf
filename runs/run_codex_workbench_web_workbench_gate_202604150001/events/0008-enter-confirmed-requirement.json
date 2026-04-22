@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_enter_confirmed-requirement_20260415012032",
+  "event_type": "stage_entered",
+  "actor": "system",
+  "at": "2026-04-15T01:20:32Z",
+  "note": "按 router 返回的 stage.confirmed_requirement 回到已确认需求阶段，继续重新计算下一步。",
+  "stage": "confirmed_requirement",
+  "run_status": "in_progress"
+}

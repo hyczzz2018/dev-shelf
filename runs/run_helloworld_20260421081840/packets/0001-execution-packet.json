@@ -1,0 +1,179 @@
+{
+  "packet_version": "1.0",
+  "decision_type": "run_manifest",
+  "ready": true,
+  "run_id": "run_helloworld_20260421081840",
+  "current_stage": "requirements_drafting",
+  "run_status": "in_progress",
+  "target": "template.requirement-confirmation-checklist",
+  "manifest": {
+    "id": "template.requirement-confirmation-checklist",
+    "kind": "template",
+    "name": "需求确认清单模板",
+    "purpose": "把需求草稿整理成可人工讨论和拍板的确认清单。",
+    "summary": "这个模板是进入 dev-shelf 后半段前的门禁产物。"
+  },
+  "inputs": [
+    {
+      "artifact_id": "requirement_draft",
+      "title": "需求拟定结果",
+      "required": true,
+      "expected_format": "markdown",
+      "expected_stage": "requirements_drafting",
+      "description": "需求确认清单应基于已整理过的需求草稿生成。",
+      "source": "mixed",
+      "path_hint": "templates/requirements-drafting-template-zh.md",
+      "current_status": "draft",
+      "current_path": "/home/hyc/projects/dev-shelf/docs/helloworld/requirement-draft.md",
+      "available": true
+    }
+  ],
+  "missing_required_inputs": [],
+  "outputs_to_produce": [
+    {
+      "artifact_id": "requirement_confirmation_checklist",
+      "title": "需求确认清单",
+      "required": true,
+      "format": "markdown",
+      "stage": "requirement_confirmation",
+      "description": "列出当前已确认内容、风险、待确认问题和是否可进入书架的结论。",
+      "path_hint": "templates/requirement-confirmation-checklist-zh.md",
+      "current_status": "missing",
+      "current_path": null,
+      "state_event_on_draft": {
+        "schema_version": "1.0",
+        "event_type": "artifact_status_changed",
+        "actor": "ai",
+        "artifact_id": "requirement_confirmation_checklist",
+        "artifact_status": "draft",
+        "title": "需求确认清单",
+        "produced_by": "template.requirement-confirmation-checklist",
+        "note": "template.requirement-confirmation-checklist produced `requirement_confirmation_checklist` draft."
+      },
+      "state_event_on_approved": {
+        "schema_version": "1.0",
+        "event_type": "artifact_status_changed",
+        "actor": "human",
+        "artifact_id": "requirement_confirmation_checklist",
+        "artifact_status": "approved",
+        "title": "需求确认清单",
+        "produced_by": "template.requirement-confirmation-checklist",
+        "note": "`requirement_confirmation_checklist` approved after review."
+      }
+    }
+  ],
+  "pending_outputs": [
+    {
+      "artifact_id": "requirement_confirmation_checklist",
+      "title": "需求确认清单",
+      "required": true,
+      "format": "markdown",
+      "stage": "requirement_confirmation",
+      "description": "列出当前已确认内容、风险、待确认问题和是否可进入书架的结论。",
+      "path_hint": "templates/requirement-confirmation-checklist-zh.md",
+      "current_status": "missing",
+      "current_path": null,
+      "state_event_on_draft": {
+        "schema_version": "1.0",
+        "event_type": "artifact_status_changed",
+        "actor": "ai",
+        "artifact_id": "requirement_confirmation_checklist",
+        "artifact_status": "draft",
+        "title": "需求确认清单",
+        "produced_by": "template.requirement-confirmation-checklist",
+        "note": "template.requirement-confirmation-checklist produced `requirement_confirmation_checklist` draft."
+      },
+      "state_event_on_approved": {
+        "schema_version": "1.0",
+        "event_type": "artifact_status_changed",
+        "actor": "human",
+        "artifact_id": "requirement_confirmation_checklist",
+        "artifact_status": "approved",
+        "title": "需求确认清单",
+        "produced_by": "template.requirement-confirmation-checklist",
+        "note": "`requirement_confirmation_checklist` approved after review."
+      }
+    }
+  ],
+  "references_to_load": [
+    "templates/requirement-confirmation-checklist-zh.md",
+    "templates/requirement-vs-spec-vs-todo-zh.md",
+    "playbooks/from-idea-to-confirmed-requirement-zh.md"
+  ],
+  "reusable_assets": [],
+  "human_gate": {
+    "required": true,
+    "label": "requirement_confirmation_review",
+    "before_exit": true,
+    "owners": [
+      "developer",
+      "project_group"
+    ]
+  },
+  "stop_after_outputs": true,
+  "rollback_to": {
+    "stage_id": "requirements_drafting",
+    "when": [
+      "确认清单暴露出主流程不清楚",
+      "人工讨论后发现范围需要重写",
+      "用户目标和成功标准仍然无法确认"
+    ]
+  },
+  "recommended_next": [
+    "playbook.new-project-from-confirmed-requirement",
+    "stage.confirmed_requirement"
+  ],
+  "router_result": {
+    "run_id": "run_helloworld_20260421081840",
+    "current_stage": "requirements_drafting",
+    "status": "in_progress",
+    "decision_type": "run_manifest",
+    "target": "template.requirement-confirmation-checklist",
+    "reason": "已找到满足触发条件且当前最需要运行的 manifest。",
+    "candidate_count": 2,
+    "candidates": [
+      {
+        "id": "template.requirement-confirmation-checklist",
+        "kind": "template",
+        "score": 4,
+        "outputs": [
+          "requirement_confirmation_checklist"
+        ],
+        "recommended_next": [
+          "playbook.new-project-from-confirmed-requirement",
+          "stage.confirmed_requirement"
+        ],
+        "reasons": [
+          "产物 `requirement_confirmation_checklist` 还不存在或仍是缺失状态。"
+        ]
+      },
+      {
+        "id": "template.requirements-drafting",
+        "kind": "template",
+        "score": 2,
+        "outputs": [
+          "requirement_draft"
+        ],
+        "recommended_next": [
+          "template.requirement-confirmation-checklist",
+          "stage.requirement_confirmation"
+        ],
+        "reasons": [
+          "产物 `requirement_draft` 当前状态为 `draft`。"
+        ]
+      }
+    ]
+  },
+  "execution_instructions": [
+    "先读取 `references_to_load` 中列出的文档或参考代码。",
+    "只使用 `inputs` 中已确认或已生成的产物作为前提。",
+    "按 `outputs_to_produce` 的说明生成目标产物。",
+    "不要跳过 `human_gate`，需要人工确认时只产出待确认材料。",
+    "完成产物后，用对应的 `state_event_on_draft` 交给 state updater 写回状态。",
+    "人工确认通过后，再用 `state_event_on_approved` 写回状态。",
+    "本单元有强制人工确认门禁：产出目标 artifact 后必须停止。",
+    "在人工确认通过前，不允许生成下一阶段 artifact。",
+    "在 execution_todo 人工确认通过前，不允许修改项目代码。",
+    "如果命中 `rollback_to.when` 中的情况，应停止执行并发起 rollback event。"
+  ]
+}

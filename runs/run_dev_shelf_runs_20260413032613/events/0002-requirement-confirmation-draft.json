@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_dev_shelf_runs_requirement_confirmation_draft",
+  "event_type": "artifact_status_changed",
+  "actor": "ai",
+  "artifact_id": "requirement_confirmation_checklist",
+  "artifact_status": "draft",
+  "title": "需求确认清单",
+  "path": "/home/hyc/projects/dev-shelf/docs/dev_shelf_runs/requirement-confirmation.md",
+  "produced_by": "template.requirement-confirmation-checklist",
+  "note": "已生成需求确认清单草稿，等待人工确认。"
+}

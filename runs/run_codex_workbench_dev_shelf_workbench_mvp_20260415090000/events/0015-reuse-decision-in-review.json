@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_artifact_reuse-decision_in-review_20260415023726",
+  "event_type": "artifact_status_changed",
+  "actor": "ai",
+  "at": "2026-04-15T02:37:26Z",
+  "note": "已按 template.reuse-decision 产出复用判断，等待开发者确认后才能进入执行待办。",
+  "artifact_id": "reuse_decision",
+  "artifact_status": "in_review",
+  "title": "复用判断",
+  "path": "docs/codex_workbench_dev_shelf_workbench_mvp/reuse-decision.md",
+  "produced_by": "template.reuse-decision"
+}

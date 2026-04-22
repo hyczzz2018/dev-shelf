@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_gate_requirement-confirmation-review-1_pending_20260415085545",
+  "event_type": "gate_status_changed",
+  "actor": "ai",
+  "at": "2026-04-15T08:55:45Z",
+  "note": "需求确认清单进入人工确认。",
+  "gate_id": "requirement_confirmation_review_1",
+  "gate_status": "pending",
+  "label": "需求确认清单人工确认",
+  "required_for_stage": "confirmed_requirement",
+  "owner": "developer",
+  "decision_note": "请开发者确认这版需求清单是否通过。确认前不进入现有项目分析、spec 或代码实现。"
+}

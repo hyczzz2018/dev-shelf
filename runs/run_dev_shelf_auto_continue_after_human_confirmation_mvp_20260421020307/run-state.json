@@ -1,0 +1,139 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_dev_shelf_auto_continue_after_human_confirmation_mvp_20260421020307",
+  "project_name": "dev-shelf 人工确认后终端自动继续最小改造",
+  "request_summary": "补齐 dev-shelf 在等待人工确认后的终端恢复体验：确认结果一旦写回，终端里的 coding agent 自动继续，不需要开发者再手动补一句继续。",
+  "task_type": "feature",
+  "task_type_status": "confirmed",
+  "suggested_task_type": "feature",
+  "task_type_reason": "这是在现有 dev-shelf 流程上补齐确认后的继续推进体验，属于现有能力的增量改造，不涉及整套流程重做。",
+  "task_type_description": "适合在现有项目中新增能力、扩展流程或补齐一段功能链路。",
+  "project_context": "existing_project",
+  "requires_existing_project_analysis": false,
+  "mode": "lite",
+  "current_stage": "completed",
+  "status": "completed",
+  "selected_units": [
+    "template.spec"
+  ],
+  "confirmed_items": [
+    {
+      "id": "task_type_classification",
+      "text": "任务类型已确认为 `feature`。",
+      "status": "confirmed",
+      "confirmed_by": "human",
+      "note": "这是对现有 dev-shelf 流程体验做小范围补齐，重点是人工确认写回后的终端自动继续。"
+    }
+  ],
+  "unresolved_items": [],
+  "reuse_candidates": [],
+  "artifacts": [
+    {
+      "artifact_id": "requirement_confirmation_checklist",
+      "title": "需求确认清单",
+      "status": "approved",
+      "path": "/home/hyc/projects/dev-shelf/docs/dev_shelf_auto_continue_after_human_confirmation_mvp/requirement-confirmation.md",
+      "produced_by": "template.requirement-confirmation-checklist",
+      "updated_at": "2026-04-21T02:19:39Z"
+    },
+    {
+      "artifact_id": "spec",
+      "title": "项目 spec",
+      "status": "approved",
+      "path": "/home/hyc/projects/dev-shelf/docs/dev_shelf_auto_continue_after_human_confirmation_mvp/spec.md",
+      "produced_by": "template.spec",
+      "updated_at": "2026-04-21T02:19:39Z"
+    },
+    {
+      "artifact_id": "review_report",
+      "title": "review 报告",
+      "status": "done",
+      "path": "/home/hyc/projects/dev-shelf/runs/run_dev_shelf_auto_continue_after_human_confirmation_mvp_20260421020307/artifacts/review-report.md",
+      "produced_by": "dev-shelf-review",
+      "updated_at": "2026-04-21T02:19:39Z"
+    },
+    {
+      "artifact_id": "final_summary",
+      "title": "最终总结",
+      "status": "done",
+      "path": "/home/hyc/projects/dev-shelf/runs/run_dev_shelf_auto_continue_after_human_confirmation_mvp_20260421020307/artifacts/final-summary.md",
+      "produced_by": "dev-shelf-final-summary",
+      "updated_at": "2026-04-21T02:19:39Z"
+    }
+  ],
+  "human_gates": [
+    {
+      "gate_id": "proposal_review_round_1",
+      "label": "需求确认清单与方案人工确认",
+      "required_for_stage": "execution",
+      "status": "approved",
+      "owner": "developer",
+      "decision_note": "开发者已确认需求确认清单与简短 spec，通过后进入实现。"
+    }
+  ],
+  "next_allowed": [],
+  "metrics": {
+    "requirement_rounds": 1,
+    "spec_revisions": 0,
+    "todo_revisions": 0,
+    "reuse_hit_count": 0
+  },
+  "history": [
+    {
+      "from_stage": null,
+      "to_stage": "requirement_confirmation",
+      "action": "emit_artifact",
+      "actor": "system",
+      "reason": "已创建本轮轻量 run，准备先收敛需求确认清单。",
+      "at": "2026-04-21T02:03:07Z"
+    },
+    {
+      "from_stage": "requirement_confirmation",
+      "to_stage": "spec_drafting",
+      "action": "emit_artifact",
+      "actor": "ai",
+      "reason": "已在轻量流程下同步生成需求确认清单和简短 spec。",
+      "at": "2026-04-21T02:03:07Z"
+    },
+    {
+      "from_stage": "spec_drafting",
+      "to_stage": "spec_confirmation",
+      "action": "block",
+      "actor": "system",
+      "reason": "当前 run 停在合并确认点，等待开发者确认需求确认清单与简短 spec。",
+      "at": "2026-04-21T02:03:07Z"
+    },
+    {
+      "from_stage": "spec_confirmation",
+      "to_stage": "spec_confirmation",
+      "action": "approve",
+      "actor": "human",
+      "reason": "开发者已确认需求确认清单与简短 spec，通过后进入实现。",
+      "at": "2026-04-21T02:19:39Z"
+    },
+    {
+      "from_stage": "spec_confirmation",
+      "to_stage": "execution",
+      "action": "enter",
+      "actor": "system",
+      "reason": "确认完成，进入轻量实现阶段。",
+      "at": "2026-04-21T02:19:39Z"
+    },
+    {
+      "from_stage": "execution",
+      "to_stage": "review",
+      "action": "emit_artifact",
+      "actor": "ai",
+      "reason": "已完成等待脚本、packet 内部自动继续元数据、文档和最小自动化测试。",
+      "at": "2026-04-21T02:19:39Z"
+    },
+    {
+      "from_stage": "review",
+      "to_stage": "completed",
+      "action": "complete",
+      "actor": "system",
+      "reason": "review 通过，当前轻量 run 收尾为 completed。",
+      "at": "2026-04-21T02:19:39Z"
+    }
+  ]
+}

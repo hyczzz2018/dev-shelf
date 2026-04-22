@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_enter_spec-drafting_20260415012040",
+  "event_type": "stage_entered",
+  "actor": "system",
+  "at": "2026-04-15T01:20:40Z",
+  "note": "按 router 返回的 stage.spec_drafting 进入 spec 起草阶段；spec 已人工确认，继续重新计算下一步。",
+  "stage": "spec_drafting",
+  "run_status": "in_progress"
+}

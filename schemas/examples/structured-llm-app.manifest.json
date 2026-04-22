@@ -1,0 +1,142 @@
+{
+  "schema_version": "1.0",
+  "id": "skill.structured-llm-app",
+  "kind": "skill",
+  "name": "structured-llm-app",
+  "version": "0.1.0",
+  "status": "active",
+  "purpose": "为结构化输出 LLM 项目提供 spec-first 流程、分层模式和基础设施复用边界。",
+  "summary": "先读真实需求，先出 spec，再判断可复用基础设施，最后进入实现。",
+  "trigger": {
+    "task_types": [
+      "new-project",
+      "feature",
+      "structured-llm-app"
+    ],
+    "current_stages": [
+      "confirmed_requirement",
+      "skill_selection",
+      "spec_drafting"
+    ],
+    "signals": [
+      "项目依赖 LLM 返回结构化对象",
+      "需要参考既有分层和 llm client 模式",
+      "需求已确认，准备进入 spec"
+    ],
+    "not_for": [
+      "纯前端展示页",
+      "与 LLM 无关的简单静态脚本"
+    ]
+  },
+  "inputs": [
+    {
+      "artifact_id": "requirement_confirmation_checklist",
+      "title": "需求确认清单",
+      "required": true,
+      "format": "markdown",
+      "description": "至少应明确用户、问题、目标、范围和模型边界。",
+      "source": "mixed",
+      "stage": "requirement_confirmation",
+      "path_hint": "templates/requirement-confirmation-checklist-zh.md"
+    }
+  ],
+  "outputs": [
+    {
+      "artifact_id": "spec",
+      "title": "项目 spec",
+      "required": true,
+      "format": "markdown",
+      "description": "覆盖目标、范围、模型职责、数据结构、API、项目结构和开发顺序。",
+      "source": "mixed",
+      "stage": "spec_drafting",
+      "path_hint": "templates/spec-template-zh.md"
+    },
+    {
+      "artifact_id": "reuse_decision",
+      "title": "复用判断",
+      "required": true,
+      "format": "markdown",
+      "description": "明确哪些模式可以直接复用，哪些只能参考，哪些不能带进来。",
+      "source": "mixed",
+      "stage": "reuse_decision",
+      "path_hint": "templates/reuse-decision-template-zh.md"
+    }
+  ],
+  "entry_conditions": [
+    {
+      "field": "artifacts.requirement_confirmation_checklist.status",
+      "operator": "in",
+      "value": [
+        "approved",
+        "done"
+      ],
+      "reason": "没有确认清单时，不应直接进入该 skill。"
+    }
+  ],
+  "exit_conditions": [
+    {
+      "field": "artifacts.spec.status",
+      "operator": "in",
+      "value": [
+        "approved",
+        "done"
+      ],
+      "reason": "spec 至少应成型并经过一轮确认。"
+    },
+    {
+      "field": "artifacts.reuse_decision.status",
+      "operator": "in",
+      "value": [
+        "approved",
+        "done"
+      ],
+      "reason": "进入执行前必须明确复用边界。"
+    }
+  ],
+  "human_gate": {
+    "required": true,
+    "label": "spec_and_reuse_review",
+    "before_exit": true,
+    "owners": [
+      "developer",
+      "project_group"
+    ]
+  },
+  "rollback_to": {
+    "stage_id": "requirement_confirmation",
+    "when": [
+      "讨论发现需求目标变化",
+      "模型职责边界推翻原方案",
+      "复用资产与实际业务严重不匹配"
+    ]
+  },
+  "references": [
+    "skills/structured-llm-app/SKILL.md",
+    "skills/structured-llm-app/references/spec-template.md",
+    "skills/structured-llm-app/references/llm-project-pattern.md",
+    "skills/structured-llm-app/references/settings-pattern.py",
+    "skills/structured-llm-app/references/llm-client-pattern.py"
+  ],
+  "reusable_assets": [
+    {
+      "path": "skills/structured-llm-app/references/settings-pattern.py",
+      "reuse_level": "direct",
+      "reason": "配置加载、provider 回退和存储配置适合作为基础设施参考。"
+    },
+    {
+      "path": "skills/structured-llm-app/references/llm-client-pattern.py",
+      "reuse_level": "adapt",
+      "reason": "client 抽象可保留，但 provider 支持需按项目调整。"
+    },
+    {
+      "path": "skills/structured-llm-app/references/llm-project-pattern.md",
+      "reuse_level": "reference",
+      "reason": "分层方式适合参考，但不应硬套业务服务。"
+    }
+  ],
+  "recommended_next": [
+    "template.spec",
+    "template.reuse-decision",
+    "template.execution-todo"
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dev-shelf.local/schemas/project-intake.schema.json",
+  "title": "dev-shelf Project Intake",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_name",
+    "project_slug",
+    "request_summary",
+    "requirement_draft"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "project_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project_slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+([_-][a-z0-9]+)*$"
+    },
+    "request_summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "requirement_draft": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_type": {
+      "type": "string",
+      "enum": [
+        "new-project",
+        "feature",
+        "bugfix",
+        "refactor",
+        "automation",
+        "analysis",
+        "structured-llm-app",
+        "general"
+      ],
+      "default": "general"
+    },
+    "suggested_task_type": {
+      "type": "string",
+      "enum": [
+        "new-project",
+        "feature",
+        "bugfix",
+        "refactor",
+        "automation",
+        "analysis",
+        "structured-llm-app",
+        "general"
+      ]
+    },
+    "task_type_status": {
+      "type": "string",
+      "enum": [
+        "tentative",
+        "confirmed"
+      ],
+      "default": "tentative"
+    },
+    "task_type_reason": {
+      "type": "string"
+    },
+    "task_type_description": {
+      "type": "string"
+    },
+    "project_context": {
+      "type": "string",
+      "enum": [
+        "new_project",
+        "existing_project",
+        "unknown"
+      ],
+      "default": "unknown"
+    },
+    "requires_existing_project_analysis": {
+      "type": "boolean",
+      "default": false
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "lite",
+        "standard",
+        "strict"
+      ],
+      "default": "standard"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

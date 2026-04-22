@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_enter_confirmed-requirement_20260415085902",
+  "event_type": "stage_entered",
+  "actor": "system",
+  "at": "2026-04-15T08:59:02Z",
+  "note": "开始执行现有项目分析；分析确认前不进入 spec。",
+  "stage": "confirmed_requirement",
+  "run_status": "in_progress"
+}

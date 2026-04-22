@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_enter_review_20260415034720",
+  "event_type": "stage_entered",
+  "actor": "system",
+  "at": "2026-04-15T03:47:20Z",
+  "note": "代码实现完成，进入 review 阶段。",
+  "stage": "review",
+  "run_status": "in_progress"
+}

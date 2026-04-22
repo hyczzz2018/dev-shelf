@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_dev_shelf_runs_enter_spec_confirmation",
+  "event_type": "stage_entered",
+  "actor": "system",
+  "stage": "spec_confirmation",
+  "run_status": "awaiting_human",
+  "next_allowed": [
+    "reuse_decision"
+  ],
+  "note": "spec 初稿已生成，进入 spec 确认阶段。"
+}

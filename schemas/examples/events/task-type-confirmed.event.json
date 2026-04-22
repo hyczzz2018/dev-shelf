@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_task_type_confirmed_001",
+  "event_type": "task_type_classified",
+  "actor": "human",
+  "task_type": "structured-llm-app",
+  "suggested_task_type": "structured-llm-app",
+  "task_type_status": "confirmed",
+  "task_type_reason": "开发者已确认该项目需要结构化输出、模型调用和分层配置模式。",
+  "task_type_description": "structured-llm-app 适合需要模型调用、结构化输出约束和工程分层的 LLM 应用或功能。",
+  "note": "开发者已确认按 structured-llm-app 流程推进。"
+}

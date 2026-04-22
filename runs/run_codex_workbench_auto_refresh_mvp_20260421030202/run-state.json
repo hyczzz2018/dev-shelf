@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_codex_workbench_auto_refresh_mvp_20260421030202",
+  "project_name": "codex-workbench 自动刷新最小改造",
+  "request_summary": "为 codex-workbench 流程工作台增加最小可用自动刷新，让 run-state、待确认项、最新 execution packet 和中间产物变化后页面自动更新。",
+  "task_type": "feature",
+  "task_type_status": "confirmed",
+  "suggested_task_type": "feature",
+  "task_type_description": "适合在现有项目中新增能力、扩展流程或补齐一段功能链路。",
+  "project_context": "existing_project",
+  "requires_existing_project_analysis": true,
+  "mode": "strict",
+  "current_stage": "requirement_confirmation",
+  "status": "ready_for_next_stage",
+  "selected_units": [
+    "template.existing-project-analysis",
+    "template.spec",
+    "template.reuse-decision",
+    "template.execution-todo"
+  ],
+  "confirmed_items": [
+    {
+      "id": "requirement_confirmation_checklist",
+      "text": "需求确认清单已导入。",
+      "status": "assumed",
+      "confirmed_by": "ai"
+    },
+    {
+      "id": "task_type_classification",
+      "text": "任务类型已确认为 `feature`。",
+      "status": "confirmed",
+      "confirmed_by": "human",
+      "note": "简介：适合在现有项目中新增能力、扩展流程或补齐一段功能链路。"
+    }
+  ],
+  "unresolved_items": [],
+  "reuse_candidates": [],
+  "artifacts": [
+    {
+      "artifact_id": "requirement_confirmation_checklist",
+      "title": "需求确认清单",
+      "status": "draft",
+      "path": "/home/hyc/projects/dev-shelf/docs/codex_workbench_auto_refresh_mvp/requirement-confirmation.md",
+      "produced_by": "template.requirement-confirmation-checklist",
+      "updated_at": "2026-04-21T03:03:45Z"
+    },
+    {
+      "artifact_id": "existing_project_analysis",
+      "title": "现有项目分析",
+      "status": "missing"
+    },
+    {
+      "artifact_id": "implementation_plan",
+      "title": "书架推进计划",
+      "status": "missing"
+    },
+    {
+      "artifact_id": "spec",
+      "title": "项目 spec",
+      "status": "missing"
+    },
+    {
+      "artifact_id": "reuse_decision",
+      "title": "复用判断",
+      "status": "missing"
+    },
+    {
+      "artifact_id": "execution_todo",
+      "title": "执行待办",
+      "status": "missing"
+    }
+  ],
+  "human_gates": [
+    {
+      "gate_id": "requirement_confirmation_review_1",
+      "label": "需求确认清单人工确认",
+      "required_for_stage": "confirmed_requirement",
+      "status": "approved",
+      "owner": "developer",
+      "decision_note": "requirement_confirmation_review_1 已人工确认通过。"
+    }
+  ],
+  "next_allowed": [
+    "confirmed_requirement"
+  ],
+  "metrics": {
+    "requirement_rounds": 1,
+    "spec_revisions": 0,
+    "todo_revisions": 0,
+    "reuse_hit_count": 0
+  },
+  "history": [
+    {
+      "from_stage": null,
+      "to_stage": "requirement_confirmation",
+      "action": "emit_artifact",
+      "actor": "system",
+      "reason": "初始化运行：需求确认清单已导入，等待人工确认。当前任务分类已确认为 `feature`。",
+      "at": "2026-04-21T03:03:45Z"
+    },
+    {
+      "from_stage": "requirement_confirmation",
+      "to_stage": "requirement_confirmation",
+      "action": "approve",
+      "actor": "human",
+      "reason": "requirement_confirmation_review_1 已人工确认通过。",
+      "at": "2026-04-21T03:04:44Z"
+    }
+  ]
+}

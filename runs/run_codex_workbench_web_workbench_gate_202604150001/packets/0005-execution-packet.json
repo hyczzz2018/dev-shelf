@@ -1,0 +1,181 @@
+{
+  "packet_version": "1.0",
+  "decision_type": "run_manifest",
+  "ready": true,
+  "run_id": "run_codex_workbench_web_workbench_gate_202604150001",
+  "current_stage": "confirmed_requirement",
+  "run_status": "ready_for_next_stage",
+  "target": "playbook.new-project-from-confirmed-requirement",
+  "manifest": {
+    "id": "playbook.new-project-from-confirmed-requirement",
+    "kind": "playbook",
+    "name": "从已确认需求到项目启动",
+    "purpose": "把已确认需求接入书架后半段，明确后续 spec、复用判断和执行待办的推进顺序。",
+    "summary": "这是 dev-shelf 后半段的主推进 playbook，前提是需求已经拍板；它只产出推进计划，不直接替代 spec、复用判断和执行待办。"
+  },
+  "inputs": [
+    {
+      "artifact_id": "requirement_confirmation_checklist",
+      "title": "需求确认清单",
+      "required": true,
+      "expected_format": "markdown",
+      "expected_stage": "requirement_confirmation",
+      "description": "至少应明确用户、问题、目标、范围、模型边界和待讨论项。",
+      "source": "mixed",
+      "path_hint": "templates/requirement-confirmation-checklist-zh.md",
+      "current_status": "approved",
+      "current_path": "docs/codex_workbench_web_workbench_gate/requirement-confirmation.md",
+      "available": true
+    },
+    {
+      "artifact_id": "discussion_notes",
+      "title": "讨论结论",
+      "required": false,
+      "expected_format": "markdown",
+      "expected_stage": "discussion",
+      "description": "如果做过组内讨论，建议带上讨论结论和仍未拍板的问题。",
+      "source": "mixed",
+      "path_hint": null,
+      "current_status": "missing",
+      "current_path": null,
+      "available": false
+    }
+  ],
+  "missing_required_inputs": [],
+  "outputs_to_produce": [
+    {
+      "artifact_id": "implementation_plan",
+      "title": "书架推进计划",
+      "required": true,
+      "format": "markdown",
+      "stage": "implementation_planning",
+      "description": "明确本次应按什么顺序进入 skill、spec、复用判断和执行待办。",
+      "path_hint": "templates/implementation-plan-template-zh.md",
+      "current_status": "missing",
+      "current_path": null,
+      "state_event_on_draft": {
+        "schema_version": "1.0",
+        "event_type": "artifact_status_changed",
+        "actor": "ai",
+        "artifact_id": "implementation_plan",
+        "artifact_status": "draft",
+        "title": "书架推进计划",
+        "produced_by": "playbook.new-project-from-confirmed-requirement",
+        "note": "playbook.new-project-from-confirmed-requirement produced `implementation_plan` draft."
+      },
+      "state_event_on_approved": {
+        "schema_version": "1.0",
+        "event_type": "artifact_status_changed",
+        "actor": "human",
+        "artifact_id": "implementation_plan",
+        "artifact_status": "approved",
+        "title": "书架推进计划",
+        "produced_by": "playbook.new-project-from-confirmed-requirement",
+        "note": "`implementation_plan` approved after review."
+      }
+    }
+  ],
+  "pending_outputs": [
+    {
+      "artifact_id": "implementation_plan",
+      "title": "书架推进计划",
+      "required": true,
+      "format": "markdown",
+      "stage": "implementation_planning",
+      "description": "明确本次应按什么顺序进入 skill、spec、复用判断和执行待办。",
+      "path_hint": "templates/implementation-plan-template-zh.md",
+      "current_status": "missing",
+      "current_path": null,
+      "state_event_on_draft": {
+        "schema_version": "1.0",
+        "event_type": "artifact_status_changed",
+        "actor": "ai",
+        "artifact_id": "implementation_plan",
+        "artifact_status": "draft",
+        "title": "书架推进计划",
+        "produced_by": "playbook.new-project-from-confirmed-requirement",
+        "note": "playbook.new-project-from-confirmed-requirement produced `implementation_plan` draft."
+      },
+      "state_event_on_approved": {
+        "schema_version": "1.0",
+        "event_type": "artifact_status_changed",
+        "actor": "human",
+        "artifact_id": "implementation_plan",
+        "artifact_status": "approved",
+        "title": "书架推进计划",
+        "produced_by": "playbook.new-project-from-confirmed-requirement",
+        "note": "`implementation_plan` approved after review."
+      }
+    }
+  ],
+  "references_to_load": [
+    "playbooks/new-project-from-idea-zh.md",
+    "templates/implementation-plan-template-zh.md",
+    "templates/spec-template-zh.md",
+    "templates/reuse-decision-template-zh.md",
+    "templates/execution-todo-template-zh.md"
+  ],
+  "reusable_assets": [],
+  "human_gate": {
+    "required": false,
+    "label": "project_start_plan_review_optional",
+    "before_exit": false,
+    "owners": [
+      "developer"
+    ]
+  },
+  "stop_after_outputs": false,
+  "rollback_to": {
+    "stage_id": "requirement_confirmation",
+    "when": [
+      "spec 评审时发现范围变化",
+      "模型职责边界发生重大调整",
+      "关键业务流程在讨论中被推翻"
+    ]
+  },
+  "recommended_next": [
+    "skill.structured-llm-app",
+    "template.spec",
+    "template.reuse-decision",
+    "template.execution-todo",
+    "stage.execution"
+  ],
+  "router_result": {
+    "run_id": "run_codex_workbench_web_workbench_gate_202604150001",
+    "current_stage": "confirmed_requirement",
+    "status": "ready_for_next_stage",
+    "decision_type": "run_manifest",
+    "target": "playbook.new-project-from-confirmed-requirement",
+    "reason": "已找到满足触发条件且当前最需要运行的 manifest。",
+    "candidate_count": 1,
+    "candidates": [
+      {
+        "id": "playbook.new-project-from-confirmed-requirement",
+        "kind": "playbook",
+        "score": 5,
+        "outputs": [
+          "implementation_plan"
+        ],
+        "recommended_next": [
+          "skill.structured-llm-app",
+          "template.spec",
+          "template.reuse-decision",
+          "template.execution-todo",
+          "stage.execution"
+        ],
+        "reasons": [
+          "产物 `implementation_plan` 还不存在或仍是缺失状态。"
+        ]
+      }
+    ]
+  },
+  "execution_instructions": [
+    "先读取 `references_to_load` 中列出的文档或参考代码。",
+    "只使用 `inputs` 中已确认或已生成的产物作为前提。",
+    "按 `outputs_to_produce` 的说明生成目标产物。",
+    "不要跳过 `human_gate`，需要人工确认时只产出待确认材料。",
+    "完成产物后，用对应的 `state_event_on_draft` 交给 state updater 写回状态。",
+    "人工确认通过后，再用 `state_event_on_approved` 写回状态。",
+    "如果命中 `rollback_to.when` 中的情况，应停止执行并发起 rollback event。"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_artifact_requirement-confirmation-checklist_in-review_20260415085541",
+  "event_type": "artifact_status_changed",
+  "actor": "ai",
+  "at": "2026-04-15T08:55:41Z",
+  "note": "已产出清理旧会话 UI 最小改造的需求确认清单，等待开发者确认。",
+  "artifact_id": "requirement_confirmation_checklist",
+  "artifact_status": "in_review",
+  "title": "需求确认清单",
+  "path": "docs/codex_workbench_clean_legacy_ui_mvp/requirement-confirmation.md",
+  "produced_by": "template.requirement-confirmation-checklist"
+}

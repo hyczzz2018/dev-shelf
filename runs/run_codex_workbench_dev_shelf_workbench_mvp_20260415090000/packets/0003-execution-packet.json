@@ -1,0 +1,186 @@
+{
+  "packet_version": "1.0",
+  "decision_type": "run_manifest",
+  "ready": true,
+  "run_id": "run_codex_workbench_dev_shelf_workbench_mvp_20260415090000",
+  "current_stage": "confirmed_requirement",
+  "run_status": "ready_for_next_stage",
+  "target": "template.existing-project-analysis",
+  "manifest": {
+    "id": "template.existing-project-analysis",
+    "kind": "template",
+    "name": "现有项目分析模板",
+    "purpose": "在改造已有项目时，先分析旧系统入口、模块、行为约束和风险，再决定是否进入 spec。",
+    "summary": "这个模板负责防止 AI 没读懂旧系统就直接写 spec 或动代码。"
+  },
+  "inputs": [
+    {
+      "artifact_id": "requirement_confirmation_checklist",
+      "title": "需求确认清单",
+      "required": true,
+      "expected_format": "markdown",
+      "expected_stage": "requirement_confirmation",
+      "description": "现有项目分析必须基于已人工确认的改造目标和范围。",
+      "source": "mixed",
+      "path_hint": "templates/requirement-confirmation-checklist-zh.md",
+      "current_status": "approved",
+      "current_path": "docs/codex_workbench_dev_shelf_workbench_mvp/requirement-confirmation.md",
+      "available": true
+    }
+  ],
+  "missing_required_inputs": [],
+  "outputs_to_produce": [
+    {
+      "artifact_id": "existing_project_analysis",
+      "title": "现有项目分析",
+      "required": true,
+      "format": "markdown",
+      "stage": "skill_selection",
+      "description": "列出改造目标、项目路径、入口文件、相关模块、当前行为、保持不变的行为、影响范围、复用结构、风险和是否允许进入 spec。",
+      "path_hint": "templates/existing-project-analysis-template-zh.md",
+      "current_status": "missing",
+      "current_path": null,
+      "state_event_on_draft": {
+        "schema_version": "1.0",
+        "event_type": "artifact_status_changed",
+        "actor": "ai",
+        "artifact_id": "existing_project_analysis",
+        "artifact_status": "draft",
+        "title": "现有项目分析",
+        "produced_by": "template.existing-project-analysis",
+        "note": "template.existing-project-analysis produced `existing_project_analysis` draft."
+      },
+      "state_event_on_approved": {
+        "schema_version": "1.0",
+        "event_type": "artifact_status_changed",
+        "actor": "human",
+        "artifact_id": "existing_project_analysis",
+        "artifact_status": "approved",
+        "title": "现有项目分析",
+        "produced_by": "template.existing-project-analysis",
+        "note": "`existing_project_analysis` approved after review."
+      }
+    }
+  ],
+  "pending_outputs": [
+    {
+      "artifact_id": "existing_project_analysis",
+      "title": "现有项目分析",
+      "required": true,
+      "format": "markdown",
+      "stage": "skill_selection",
+      "description": "列出改造目标、项目路径、入口文件、相关模块、当前行为、保持不变的行为、影响范围、复用结构、风险和是否允许进入 spec。",
+      "path_hint": "templates/existing-project-analysis-template-zh.md",
+      "current_status": "missing",
+      "current_path": null,
+      "state_event_on_draft": {
+        "schema_version": "1.0",
+        "event_type": "artifact_status_changed",
+        "actor": "ai",
+        "artifact_id": "existing_project_analysis",
+        "artifact_status": "draft",
+        "title": "现有项目分析",
+        "produced_by": "template.existing-project-analysis",
+        "note": "template.existing-project-analysis produced `existing_project_analysis` draft."
+      },
+      "state_event_on_approved": {
+        "schema_version": "1.0",
+        "event_type": "artifact_status_changed",
+        "actor": "human",
+        "artifact_id": "existing_project_analysis",
+        "artifact_status": "approved",
+        "title": "现有项目分析",
+        "produced_by": "template.existing-project-analysis",
+        "note": "`existing_project_analysis` approved after review."
+      }
+    }
+  ],
+  "references_to_load": [
+    "templates/existing-project-analysis-template-zh.md",
+    "templates/requirement-vs-spec-vs-todo-zh.md",
+    "catalog/task-routing-zh.md"
+  ],
+  "reusable_assets": [],
+  "human_gate": {
+    "required": true,
+    "label": "现有项目分析人工确认",
+    "before_exit": true,
+    "owners": [
+      "developer"
+    ]
+  },
+  "stop_after_outputs": true,
+  "rollback_to": {
+    "stage_id": "requirement_confirmation",
+    "when": [
+      "分析现有项目时发现改造目标和真实行为冲突",
+      "必须保持不变的行为无法确认",
+      "相关入口或关键模块仍未定位"
+    ]
+  },
+  "recommended_next": [
+    "template.reuse-decision",
+    "stage.reuse_decision",
+    "template.spec",
+    "stage.spec_drafting"
+  ],
+  "router_result": {
+    "run_id": "run_codex_workbench_dev_shelf_workbench_mvp_20260415090000",
+    "current_stage": "confirmed_requirement",
+    "status": "ready_for_next_stage",
+    "decision_type": "run_manifest",
+    "target": "template.existing-project-analysis",
+    "reason": "已找到满足触发条件且当前最需要运行的 manifest。",
+    "candidate_count": 2,
+    "candidates": [
+      {
+        "id": "template.existing-project-analysis",
+        "kind": "template",
+        "score": 6,
+        "outputs": [
+          "existing_project_analysis"
+        ],
+        "recommended_next": [
+          "template.reuse-decision",
+          "stage.reuse_decision",
+          "template.spec",
+          "stage.spec_drafting"
+        ],
+        "reasons": [
+          "产物 `existing_project_analysis` 还不存在或仍是缺失状态。",
+          "该单元已经被当前运行选中。"
+        ]
+      },
+      {
+        "id": "playbook.new-project-from-confirmed-requirement",
+        "kind": "playbook",
+        "score": 5,
+        "outputs": [
+          "implementation_plan"
+        ],
+        "recommended_next": [
+          "skill.structured-llm-app",
+          "template.spec",
+          "template.reuse-decision",
+          "template.execution-todo",
+          "stage.execution"
+        ],
+        "reasons": [
+          "产物 `implementation_plan` 还不存在或仍是缺失状态。"
+        ]
+      }
+    ]
+  },
+  "execution_instructions": [
+    "先读取 `references_to_load` 中列出的文档或参考代码。",
+    "只使用 `inputs` 中已确认或已生成的产物作为前提。",
+    "按 `outputs_to_produce` 的说明生成目标产物。",
+    "不要跳过 `human_gate`，需要人工确认时只产出待确认材料。",
+    "完成产物后，用对应的 `state_event_on_draft` 交给 state updater 写回状态。",
+    "人工确认通过后，再用 `state_event_on_approved` 写回状态。",
+    "本单元有强制人工确认门禁：产出目标 artifact 后必须停止。",
+    "在人工确认通过前，不允许生成下一阶段 artifact。",
+    "在 execution_todo 人工确认通过前，不允许修改项目代码。",
+    "如果命中 `rollback_to.when` 中的情况，应停止执行并发起 rollback event。"
+  ]
+}

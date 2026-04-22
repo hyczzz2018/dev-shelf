@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_dev_shelf_runs_reuse_decision_done",
+  "event_type": "artifact_status_changed",
+  "actor": "ai",
+  "artifact_id": "reuse_decision",
+  "artifact_status": "done",
+  "title": "复用判断",
+  "path": "/home/hyc/projects/dev-shelf/docs/dev_shelf_runs/reuse-decision.md",
+  "produced_by": "template.reuse-decision",
+  "note": "已完成复用判断，当前无需额外人工 gate，可继续进入执行待办拆解。"
+}

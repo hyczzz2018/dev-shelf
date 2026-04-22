@@ -1,0 +1,64 @@
+{
+  "packet_version": "1.0",
+  "decision_type": "wait_for_human",
+  "ready": false,
+  "run_id": "run_dev_shelf_runs_20260413032613",
+  "current_stage": "spec_confirmation",
+  "run_status": "awaiting_human",
+  "target": [
+    "spec_review_round_1"
+  ],
+  "pending_human_gates": [
+    {
+      "gate_id": "spec_review_round_1",
+      "label": "第一轮 spec 人工确认",
+      "required_for_stage": "reuse_decision",
+      "status": "pending",
+      "owner": "developer",
+      "decision_note": "spec 初稿已生成，等待开发者确认后再进入复用判断。"
+    }
+  ],
+  "router_result": {
+    "run_id": "run_dev_shelf_runs_20260413032613",
+    "current_stage": "spec_confirmation",
+    "status": "awaiting_human",
+    "decision_type": "wait_for_human",
+    "target": [
+      "spec_review_round_1"
+    ],
+    "reason": "当前运行正在等待人工确认，暂不自动推进。",
+    "pending_human_gates": [
+      {
+        "gate_id": "spec_review_round_1",
+        "label": "第一轮 spec 人工确认",
+        "required_for_stage": "reuse_decision",
+        "status": "pending",
+        "owner": "developer",
+        "decision_note": "spec 初稿已生成，等待开发者确认后再进入复用判断。"
+      }
+    ],
+    "after_approval_candidates": [
+      {
+        "id": "template.reuse-decision",
+        "kind": "template",
+        "score": 6,
+        "outputs": [
+          "reuse_decision"
+        ],
+        "recommended_next": [
+          "template.execution-todo",
+          "stage.execution"
+        ],
+        "reasons": [
+          "产物 `reuse_decision` 还不存在或仍是缺失状态。",
+          "该单元已经被当前运行选中。"
+        ]
+      }
+    ]
+  },
+  "execution_instructions": [
+    "不要继续推进执行节点。",
+    "把 pending human gate 展示给人工确认。",
+    "人工给出结论后，生成 gate_status_changed event 并交给 state updater。"
+  ]
+}

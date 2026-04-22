@@ -1,0 +1,74 @@
+{
+  "packet_version": "1.0",
+  "decision_type": "wait_for_human",
+  "ready": false,
+  "run_id": "run_codex_workbench_dev_shelf_workbench_mvp_20260415090000",
+  "current_stage": "implementation_planning",
+  "run_status": "awaiting_human",
+  "target": [
+    "execution_todo_approval"
+  ],
+  "pending_human_gates": [
+    {
+      "gate_id": "execution_todo_approval",
+      "label": "执行待办人工确认",
+      "required_for_stage": "execution",
+      "owner": "developer",
+      "status": "pending",
+      "decision_note": "`execution_todo` 已产出，必须人工确认后才能进入下一阶段。"
+    }
+  ],
+  "confirmation_event_policy": {
+    "preferred_event_type": "artifact_status_changed",
+    "preferred_artifact_status": "approved",
+    "fallback_event_type": "gate_status_changed",
+    "note": "artifact 人工确认优先写 artifact_status_changed: approved；state_updater 会同步 gate 状态。只有没有对应 artifact 时才使用 gate_status_changed。"
+  },
+  "next_step_after_approval": "人工确认事件写回 run-state 后，必须重新调用 router 生成下一轮 packet。",
+  "router_result": {
+    "run_id": "run_codex_workbench_dev_shelf_workbench_mvp_20260415090000",
+    "current_stage": "implementation_planning",
+    "status": "awaiting_human",
+    "decision_type": "wait_for_human",
+    "target": [
+      "execution_todo_approval"
+    ],
+    "reason": "当前运行正在等待人工确认，暂不自动推进。",
+    "pending_human_gates": [
+      {
+        "gate_id": "execution_todo_approval",
+        "label": "执行待办人工确认",
+        "required_for_stage": "execution",
+        "owner": "developer",
+        "status": "pending",
+        "decision_note": "`execution_todo` 已产出，必须人工确认后才能进入下一阶段。"
+      }
+    ],
+    "debug_candidates_before_approval": [
+      {
+        "id": "template.execution-todo",
+        "kind": "template",
+        "score": 4,
+        "outputs": [
+          "execution_todo"
+        ],
+        "recommended_next": [
+          "stage.execution",
+          "stage.review"
+        ],
+        "reasons": [
+          "产物 `execution_todo` 当前状态为 `in_review`。",
+          "该单元已经被当前运行选中。"
+        ]
+      }
+    ],
+    "next_step_after_approval": "人工确认写回状态后，必须重新调用 router；不要直接执行调试候选项。"
+  },
+  "execution_instructions": [
+    "不要继续推进执行节点。",
+    "把 pending human gate 展示给人工确认。",
+    "如果确认对象是 artifact，人工确认通过后生成 artifact_status_changed event，artifact_status 设为 approved，并交给 state updater。",
+    "只有没有对应 artifact 的 gate，才生成 gate_status_changed event。",
+    "确认事件写回 run-state 后，必须重新调用 router；不要直接执行 router_result 中的调试候选项。"
+  ]
+}

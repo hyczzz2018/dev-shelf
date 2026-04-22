@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0",
+  "id": "template.existing-project-analysis",
+  "kind": "template",
+  "name": "现有项目分析模板",
+  "version": "0.1.0",
+  "status": "active",
+  "purpose": "在改造已有项目时，先分析旧系统入口、模块、行为约束和风险，再决定是否进入 spec。",
+  "summary": "这个模板负责防止 AI 没读懂旧系统就直接写 spec 或动代码。",
+  "trigger": {
+    "task_types": [
+      "feature",
+      "refactor",
+      "bugfix",
+      "automation",
+      "general"
+    ],
+    "current_stages": [
+      "confirmed_requirement",
+      "skill_selection"
+    ],
+    "signals": [
+      "用户要改造已有项目",
+      "需求已经确认，但还没有读清旧系统入口和行为边界",
+      "需要在 spec 前明确必须保持不变的行为"
+    ],
+    "not_for": [
+      "从零创建全新项目时",
+      "还没有需求确认清单时",
+      "已经完成现有项目分析且允许进入 spec 时"
+    ]
+  },
+  "inputs": [
+    {
+      "artifact_id": "requirement_confirmation_checklist",
+      "title": "需求确认清单",
+      "required": true,
+      "format": "markdown",
+      "description": "现有项目分析必须基于已人工确认的改造目标和范围。",
+      "source": "mixed",
+      "stage": "requirement_confirmation",
+      "path_hint": "templates/requirement-confirmation-checklist-zh.md"
+    }
+  ],
+  "outputs": [
+    {
+      "artifact_id": "existing_project_analysis",
+      "title": "现有项目分析",
+      "required": true,
+      "format": "markdown",
+      "description": "列出改造目标、项目路径、入口文件、相关模块、当前行为、保持不变的行为、影响范围、复用结构、风险和是否允许进入 spec。",
+      "source": "mixed",
+      "stage": "skill_selection",
+      "path_hint": "templates/existing-project-analysis-template-zh.md"
+    }
+  ],
+  "entry_conditions": [
+    {
+      "field": "requires_existing_project_analysis",
+      "operator": "true",
+      "reason": "只有 run 显式标记为需要现有项目分析时，才进入该模板。"
+    },
+    {
+      "field": "artifacts.requirement_confirmation_checklist.status",
+      "operator": "eq",
+      "value": "approved",
+      "reason": "改造已有项目时，应先确认需求边界，再分析旧系统。"
+    }
+  ],
+  "exit_conditions": [
+    {
+      "field": "artifacts.existing_project_analysis.status",
+      "operator": "in",
+      "value": [
+        "approved",
+        "done"
+      ],
+      "reason": "进入 spec 前，现有项目分析必须经过人工确认。"
+    }
+  ],
+  "human_gate": {
+    "required": true,
+    "label": "现有项目分析人工确认",
+    "before_exit": true,
+    "owners": [
+      "developer"
+    ]
+  },
+  "rollback_to": {
+    "stage_id": "requirement_confirmation",
+    "when": [
+      "分析现有项目时发现改造目标和真实行为冲突",
+      "必须保持不变的行为无法确认",
+      "相关入口或关键模块仍未定位"
+    ]
+  },
+  "references": [
+    "templates/existing-project-analysis-template-zh.md",
+    "templates/requirement-vs-spec-vs-todo-zh.md",
+    "catalog/task-routing-zh.md"
+  ],
+  "recommended_next": [
+    "template.reuse-decision",
+    "stage.reuse_decision",
+    "template.spec",
+    "stage.spec_drafting"
+  ]
+}

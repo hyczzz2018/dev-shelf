@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_dev_shelf_runs_enter_spec_drafting",
+  "event_type": "stage_entered",
+  "actor": "ai",
+  "stage": "spec_drafting",
+  "run_status": "in_progress",
+  "next_allowed": [
+    "spec_confirmation",
+    "reuse_decision"
+  ],
+  "note": "需求已确认，开始起草 spec。"
+}

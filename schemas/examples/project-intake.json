@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "project_name": "dev-shelf runs 目录管理",
+  "project_slug": "dev_shelf_runs",
+  "request_summary": "为 dev-shelf 增加 runs 目录规范，用来保存每次任务状态、事件、执行包和产物路径。",
+  "requirement_draft": "我想为 dev-shelf 增加一个 runs 目录，用来保存每次任务的 run-state、事件、执行包和产物路径。现在的问题是状态文件都在 /tmp，不适合长期追踪，也不方便 AI 和人继续接力。",
+  "task_type": "general",
+  "suggested_task_type": "feature",
+  "task_type_status": "tentative",
+  "task_type_reason": "当前需求是在现有 dev-shelf 中增加 runs 目录规范，更像已有项目上的能力扩展，而不是全新独立系统。",
+  "task_type_description": "feature 适合在现有项目中新增能力、扩展流程或补齐一段功能链路。",
+  "project_context": "existing_project",
+  "requires_existing_project_analysis": true,
+  "mode": "standard",
+  "constraints": [
+    "先不做 Web UI",
+    "先不接数据库",
+    "先不自动调用模型"
+  ]
+}

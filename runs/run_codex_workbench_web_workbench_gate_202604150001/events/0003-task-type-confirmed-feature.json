@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_task-type_confirmed_feature_20260415003636",
+  "event_type": "task_type_classified",
+  "actor": "human",
+  "at": "2026-04-15T00:36:36Z",
+  "note": "开发者已确认按 feature 类型继续推进。",
+  "task_type_status": "confirmed",
+  "task_type": "feature",
+  "suggested_task_type": "feature",
+  "task_type_reason": "开发者已确认这是在已有 FastAPI + 静态前端项目上继续完善 dev-shelf Web Workbench 能力，属于现有项目上的功能完善。",
+  "task_type_description": "feature 适合在现有项目中新增能力、扩展流程或补齐一段功能链路。",
+  "project_context": "existing_project",
+  "requires_existing_project_analysis": true
+}

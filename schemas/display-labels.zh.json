@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0",
+  "terms": {
+    "run": "一次任务",
+    "run-state": "任务状态",
+    "router": "下一步判断器",
+    "execution packet": "下一步执行说明",
+    "artifact": "阶段产物",
+    "manifest": "流程单元",
+    "human gate": "人工确认点",
+    "pending gate": "待确认项"
+  },
+  "decision_types": {
+    "run_manifest": "执行流程单元",
+    "enter_stage": "进入下一阶段",
+    "wait_for_human": "等待人工确认",
+    "blocked": "当前被阻塞",
+    "no_route": "暂无可执行下一步"
+  },
+  "statuses": {
+    "in_progress": "进行中",
+    "awaiting_human": "等待人工确认",
+    "blocked": "被阻塞",
+    "ready_for_next_stage": "可以进入下一步",
+    "completed": "已完成",
+    "rolled_back": "已回退",
+    "cancelled": "已取消"
+  },
+  "stages": {
+    "idea": "想法阶段",
+    "requirements_drafting": "需求梳理中",
+    "requirement_confirmation": "需求确认中",
+    "discussion": "讨论对齐中",
+    "routing": "判断下一步",
+    "skill_selection": "选择流程/技能",
+    "confirmed_requirement": "需求已确认",
+    "spec_drafting": "编写方案设计",
+    "spec_confirmation": "等待确认方案",
+    "reuse_decision": "判断复用边界",
+    "implementation_planning": "拆解执行待办",
+    "execution": "代码实现中",
+    "review": "复盘检查中",
+    "completed": "已完成"
+  },
+  "artifacts": {
+    "requirement_draft": "需求草稿",
+    "requirement_confirmation_checklist": "需求确认清单",
+    "discussion_notes": "讨论结论",
+    "existing_project_analysis": "现有项目分析",
+    "implementation_plan": "推进计划",
+    "spec": "方案设计",
+    "reuse_decision": "复用判断",
+    "execution_todo": "执行待办",
+    "review_report": "检查报告",
+    "final_summary": "最终总结"
+  },
+  "task_types": {
+    "new-project": "新项目",
+    "feature": "功能开发",
+    "bugfix": "问题修复",
+    "refactor": "结构重构",
+    "automation": "自动化流程",
+    "analysis": "分析评估",
+    "structured-llm-app": "结构化 LLM 应用",
+    "general": "通用任务"
+  },
+  "project_contexts": {
+    "new_project": "新项目",
+    "existing_project": "已有项目",
+    "unknown": "暂未确认"
+  },
+  "gate_labels": {
+    "existing_project_analysis_approval": "确认现有项目分析",
+    "spec_approval": "确认方案设计",
+    "reuse_decision_approval": "确认复用判断",
+    "execution_todo_approval": "确认执行待办"
+  },
+  "blocked_actions": {
+    "existing_project_analysis_approval": [
+      "确认前不允许编写方案设计",
+      "确认前不允许生成执行待办",
+      "确认前不允许修改代码"
+    ],
+    "spec_approval": [
+      "确认前不允许生成复用判断",
+      "确认前不允许生成执行待办",
+      "确认前不允许修改代码"
+    ],
+    "reuse_decision_approval": [
+      "确认前不允许拆解执行待办",
+      "确认前不允许修改代码"
+    ],
+    "execution_todo_approval": [
+      "确认前不允许进入代码实现",
+      "确认前不允许修改代码"
+    ]
+  }
+}

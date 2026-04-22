@@ -1,0 +1,190 @@
+{
+  "packet_version": "1.0",
+  "decision_type": "run_manifest",
+  "ready": true,
+  "run_id": "run_codex_workbench_dev_shelf_workbench_mvp_20260415090000",
+  "current_stage": "spec_drafting",
+  "run_status": "ready_for_next_stage",
+  "target": "template.reuse-decision",
+  "manifest": {
+    "id": "template.reuse-decision",
+    "kind": "template",
+    "name": "复用判断模板",
+    "purpose": "在进入实现前明确哪些基础设施可以复用、哪些只能参考、哪些必须重写。",
+    "summary": "这个模板负责收敛复用边界，防止 AI 在执行阶段硬套旧项目。"
+  },
+  "inputs": [
+    {
+      "artifact_id": "requirement_confirmation_checklist",
+      "title": "需求确认清单",
+      "required": true,
+      "expected_format": "markdown",
+      "expected_stage": "requirement_confirmation",
+      "description": "复用判断必须以已确认的需求边界为前提。",
+      "source": "mixed",
+      "path_hint": "templates/requirement-confirmation-checklist-zh.md",
+      "current_status": "approved",
+      "current_path": "docs/codex_workbench_dev_shelf_workbench_mvp/requirement-confirmation.md",
+      "available": true
+    },
+    {
+      "artifact_id": "spec",
+      "title": "项目 spec",
+      "required": true,
+      "expected_format": "markdown",
+      "expected_stage": "spec_drafting",
+      "description": "复用边界应结合当前 spec 来判断，不能脱离设计上下文。",
+      "source": "mixed",
+      "path_hint": "templates/spec-template-zh.md",
+      "current_status": "approved",
+      "current_path": "docs/codex_workbench_dev_shelf_workbench_mvp/spec.md",
+      "available": true
+    },
+    {
+      "artifact_id": "existing_project_analysis",
+      "title": "现有项目分析",
+      "required": false,
+      "expected_format": "markdown",
+      "expected_stage": "skill_selection",
+      "description": "如果本次是在改造已有项目，复用判断应结合旧系统中可复用代码、结构和不建议改动的部分。",
+      "source": "mixed",
+      "path_hint": "templates/existing-project-analysis-template-zh.md",
+      "current_status": "approved",
+      "current_path": "docs/codex_workbench_dev_shelf_workbench_mvp/existing-project-analysis.md",
+      "available": true
+    }
+  ],
+  "missing_required_inputs": [],
+  "outputs_to_produce": [
+    {
+      "artifact_id": "reuse_decision",
+      "title": "复用判断",
+      "required": true,
+      "format": "markdown",
+      "stage": "reuse_decision",
+      "description": "明确可直接复用、只能参考和明确不能复用的部分，并给出理由。",
+      "path_hint": "templates/reuse-decision-template-zh.md",
+      "current_status": "missing",
+      "current_path": null,
+      "state_event_on_draft": {
+        "schema_version": "1.0",
+        "event_type": "artifact_status_changed",
+        "actor": "ai",
+        "artifact_id": "reuse_decision",
+        "artifact_status": "draft",
+        "title": "复用判断",
+        "produced_by": "template.reuse-decision",
+        "note": "template.reuse-decision produced `reuse_decision` draft."
+      },
+      "state_event_on_approved": {
+        "schema_version": "1.0",
+        "event_type": "artifact_status_changed",
+        "actor": "human",
+        "artifact_id": "reuse_decision",
+        "artifact_status": "approved",
+        "title": "复用判断",
+        "produced_by": "template.reuse-decision",
+        "note": "`reuse_decision` approved after review."
+      }
+    }
+  ],
+  "pending_outputs": [
+    {
+      "artifact_id": "reuse_decision",
+      "title": "复用判断",
+      "required": true,
+      "format": "markdown",
+      "stage": "reuse_decision",
+      "description": "明确可直接复用、只能参考和明确不能复用的部分，并给出理由。",
+      "path_hint": "templates/reuse-decision-template-zh.md",
+      "current_status": "missing",
+      "current_path": null,
+      "state_event_on_draft": {
+        "schema_version": "1.0",
+        "event_type": "artifact_status_changed",
+        "actor": "ai",
+        "artifact_id": "reuse_decision",
+        "artifact_status": "draft",
+        "title": "复用判断",
+        "produced_by": "template.reuse-decision",
+        "note": "template.reuse-decision produced `reuse_decision` draft."
+      },
+      "state_event_on_approved": {
+        "schema_version": "1.0",
+        "event_type": "artifact_status_changed",
+        "actor": "human",
+        "artifact_id": "reuse_decision",
+        "artifact_status": "approved",
+        "title": "复用判断",
+        "produced_by": "template.reuse-decision",
+        "note": "`reuse_decision` approved after review."
+      }
+    }
+  ],
+  "references_to_load": [
+    "templates/reuse-decision-template-zh.md",
+    "templates/requirement-vs-spec-vs-todo-zh.md",
+    "skills/structured-llm-app/SKILL.md"
+  ],
+  "reusable_assets": [],
+  "human_gate": {
+    "required": true,
+    "label": "复用判断人工确认",
+    "before_exit": true,
+    "owners": [
+      "developer"
+    ]
+  },
+  "stop_after_outputs": true,
+  "rollback_to": {
+    "stage_id": "requirement_confirmation",
+    "when": [
+      "发现历史资产假设与当前业务冲突",
+      "复用判断暴露出需求范围仍不稳定",
+      "基础设施可复用但业务流程需要完全重建"
+    ]
+  },
+  "recommended_next": [
+    "template.execution-todo",
+    "stage.execution"
+  ],
+  "router_result": {
+    "run_id": "run_codex_workbench_dev_shelf_workbench_mvp_20260415090000",
+    "current_stage": "spec_drafting",
+    "status": "ready_for_next_stage",
+    "decision_type": "run_manifest",
+    "target": "template.reuse-decision",
+    "reason": "已找到满足触发条件且当前最需要运行的 manifest。",
+    "candidate_count": 1,
+    "candidates": [
+      {
+        "id": "template.reuse-decision",
+        "kind": "template",
+        "score": 6,
+        "outputs": [
+          "reuse_decision"
+        ],
+        "recommended_next": [
+          "template.execution-todo",
+          "stage.execution"
+        ],
+        "reasons": [
+          "产物 `reuse_decision` 还不存在或仍是缺失状态。",
+          "该单元已经被当前运行选中。"
+        ]
+      }
+    ]
+  },
+  "execution_instructions": [
+    "先读取 `references_to_load` 中列出的文档或参考代码。",
+    "只使用 `inputs` 中已确认或已生成的产物作为前提。",
+    "按 `outputs_to_produce` 的说明生成目标产物。",
+    "不要跳过 `human_gate`，需要人工确认时只产出待确认材料。",
+    "完成产物后，用对应的 `state_event_on_draft` 交给 state updater 写回状态。",
+    "人工确认通过后，再用 `state_event_on_approved` 写回状态。",
+    "本单元有强制人工确认门禁：产出目标 artifact 后必须停止。",
+    "在人工确认通过前，不允许生成下一阶段 artifact。",
+    "在 execution_todo 人工确认通过前，不允许修改项目代码。",
+    "如果命中 `rollback_to.when` 中的情况，应停止执行并发起 rollback event。"
+  ]
+}

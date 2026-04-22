@@ -1,0 +1,63 @@
+{
+  "packet_version": "1.0",
+  "decision_type": "wait_for_human",
+  "ready": false,
+  "run_id": "run_dev_shelf_runs_20260413032613",
+  "current_stage": "requirement_confirmation",
+  "run_status": "awaiting_human",
+  "target": [
+    "requirement_confirmation_review"
+  ],
+  "pending_human_gates": [
+    {
+      "gate_id": "requirement_confirmation_review",
+      "label": "requirement_confirmation_review",
+      "required_for_stage": "requirement_confirmation",
+      "status": "pending",
+      "owner": "developer",
+      "decision_note": "需求确认清单初稿已生成，等待开发者确认是否需要组内讨论，或是否可以直接进入后续书架流程。"
+    }
+  ],
+  "router_result": {
+    "run_id": "run_dev_shelf_runs_20260413032613",
+    "current_stage": "requirement_confirmation",
+    "status": "awaiting_human",
+    "decision_type": "wait_for_human",
+    "target": [
+      "requirement_confirmation_review"
+    ],
+    "reason": "当前运行正在等待人工确认，暂不自动推进。",
+    "pending_human_gates": [
+      {
+        "gate_id": "requirement_confirmation_review",
+        "label": "requirement_confirmation_review",
+        "required_for_stage": "requirement_confirmation",
+        "status": "pending",
+        "owner": "developer",
+        "decision_note": "需求确认清单初稿已生成，等待开发者确认是否需要组内讨论，或是否可以直接进入后续书架流程。"
+      }
+    ],
+    "after_approval_candidates": [
+      {
+        "id": "template.requirement-confirmation-checklist",
+        "kind": "template",
+        "score": 2,
+        "outputs": [
+          "requirement_confirmation_checklist"
+        ],
+        "recommended_next": [
+          "playbook.new-project-from-confirmed-requirement",
+          "stage.confirmed_requirement"
+        ],
+        "reasons": [
+          "产物 `requirement_confirmation_checklist` 当前状态为 `draft`。"
+        ]
+      }
+    ]
+  },
+  "execution_instructions": [
+    "不要继续推进执行节点。",
+    "把 pending human gate 展示给人工确认。",
+    "人工给出结论后，生成 gate_status_changed event 并交给 state updater。"
+  ]
+}

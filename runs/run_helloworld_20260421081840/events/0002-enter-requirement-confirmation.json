@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_enter_requirement-confirmation_20260421081953",
+  "event_type": "stage_entered",
+  "actor": "ai",
+  "at": "2026-04-21T08:19:53Z",
+  "note": "需求确认清单已产出，进入需求确认人工门禁。",
+  "stage": "requirement_confirmation",
+  "run_status": "awaiting_human",
+  "next_allowed": [
+    "confirmed_requirement"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_enter_review_20260413075733",
+  "event_type": "stage_entered",
+  "actor": "system",
+  "at": "2026-04-13T07:57:33Z",
+  "note": "validate-run-report 已作为 execution 阶段结果登记，进入 review 阶段。",
+  "stage": "review",
+  "run_status": "in_progress",
+  "next_allowed": [
+    "completed"
+  ]
+}

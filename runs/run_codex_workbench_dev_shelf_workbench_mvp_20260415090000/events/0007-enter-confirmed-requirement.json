@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_enter_confirmed-requirement_20260415022839",
+  "event_type": "stage_entered",
+  "actor": "system",
+  "at": "2026-04-15T02:28:39Z",
+  "note": "需求确认清单与任务类型已确认，进入已确认需求阶段；因是现有项目改造，下一步必须先产出现有项目分析。",
+  "stage": "confirmed_requirement",
+  "run_status": "ready_for_next_stage",
+  "next_allowed": [
+    "skill_selection",
+    "spec_drafting"
+  ]
+}

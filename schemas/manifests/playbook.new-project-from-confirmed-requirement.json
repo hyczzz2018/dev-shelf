@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0",
+  "id": "playbook.new-project-from-confirmed-requirement",
+  "kind": "playbook",
+  "name": "从已确认需求到项目启动",
+  "version": "0.1.0",
+  "status": "active",
+  "purpose": "把已确认需求接入书架后半段，明确后续 spec、复用判断和执行待办的推进顺序。",
+  "summary": "这是 dev-shelf 后半段的主推进 playbook，前提是需求已经拍板；它只产出推进计划，不直接替代 spec、复用判断和执行待办。",
+  "trigger": {
+    "task_types": [
+      "new-project",
+      "feature",
+      "automation",
+      "structured-llm-app",
+      "general"
+    ],
+    "current_stages": [
+      "confirmed_requirement",
+      "routing",
+      "skill_selection"
+    ],
+    "signals": [
+      "需求确认清单已经完成",
+      "当前版本已经讨论过或开发者确认可继续推进",
+      "现在需要正式进入 spec 和待办阶段"
+    ],
+    "not_for": [
+      "只有模糊想法时",
+      "还没形成需求确认清单时",
+      "还在讨论范围是否成立时",
+      "改造已有项目但尚未完成 existing_project_analysis 时"
+    ]
+  },
+  "inputs": [
+    {
+      "artifact_id": "requirement_confirmation_checklist",
+      "title": "需求确认清单",
+      "required": true,
+      "format": "markdown",
+      "description": "至少应明确用户、问题、目标、范围、模型边界和待讨论项。",
+      "source": "mixed",
+      "stage": "requirement_confirmation",
+      "path_hint": "templates/requirement-confirmation-checklist-zh.md"
+    },
+    {
+      "artifact_id": "discussion_notes",
+      "title": "讨论结论",
+      "required": false,
+      "format": "markdown",
+      "description": "如果做过组内讨论，建议带上讨论结论和仍未拍板的问题。",
+      "source": "mixed",
+      "stage": "discussion"
+    }
+  ],
+  "outputs": [
+    {
+      "artifact_id": "implementation_plan",
+      "title": "书架推进计划",
+      "required": true,
+      "format": "markdown",
+      "description": "明确本次应按什么顺序进入 skill、spec、复用判断和执行待办。",
+      "source": "mixed",
+      "stage": "implementation_planning",
+      "path_hint": "templates/implementation-plan-template-zh.md"
+    }
+  ],
+  "entry_conditions": [
+    {
+      "field": "artifacts.requirement_confirmation_checklist.status",
+      "operator": "in",
+      "value": [
+        "approved",
+        "done"
+      ],
+      "reason": "没有确认清单时，不应直接进入书架后半段。"
+    }
+  ],
+  "exit_conditions": [
+    {
+      "field": "artifacts.implementation_plan.status",
+      "operator": "in",
+      "value": [
+        "draft",
+        "in_review",
+        "approved",
+        "done"
+      ],
+      "reason": "playbook 完成的最低要求是产出一份书架推进计划。"
+    }
+  ],
+  "human_gate": {
+    "required": false,
+    "label": "project_start_plan_review_optional",
+    "before_exit": false,
+    "owners": [
+      "developer"
+    ]
+  },
+  "rollback_to": {
+    "stage_id": "requirement_confirmation",
+    "when": [
+      "spec 评审时发现范围变化",
+      "模型职责边界发生重大调整",
+      "关键业务流程在讨论中被推翻"
+    ]
+  },
+  "references": [
+    "playbooks/new-project-from-idea-zh.md",
+    "templates/implementation-plan-template-zh.md",
+    "templates/spec-template-zh.md",
+    "templates/reuse-decision-template-zh.md",
+    "templates/execution-todo-template-zh.md"
+  ],
+  "recommended_next": [
+    "skill.structured-llm-app",
+    "template.spec",
+    "template.reuse-decision",
+    "template.execution-todo",
+    "stage.execution"
+  ]
+}

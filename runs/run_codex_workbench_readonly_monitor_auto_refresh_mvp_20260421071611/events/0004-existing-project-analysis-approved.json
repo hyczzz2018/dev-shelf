@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "event_type": "artifact_status_changed",
+  "actor": "human",
+  "artifact_id": "existing_project_analysis",
+  "artifact_status": "approved",
+  "title": "现有项目分析",
+  "path": "docs/codex_workbench_readonly_monitor_auto_refresh_mvp/existing-project-analysis.md",
+  "produced_by": "template.existing-project-analysis",
+  "note": "现有项目分析已人工确认通过。"
+}

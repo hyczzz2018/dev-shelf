@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_enter_execution_20260415013000",
+  "event_type": "stage_entered",
+  "actor": "system",
+  "at": "2026-04-15T01:30:00Z",
+  "note": "按 router 返回的 stage.execution 进入实现阶段。",
+  "stage": "execution",
+  "run_status": "in_progress"
+}

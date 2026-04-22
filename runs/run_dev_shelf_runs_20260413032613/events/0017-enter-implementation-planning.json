@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_dev_shelf_runs_enter_implementation_planning",
+  "event_type": "stage_entered",
+  "actor": "system",
+  "stage": "implementation_planning",
+  "run_status": "in_progress",
+  "next_allowed": [
+    "execution"
+  ],
+  "note": "复用边界已明确，进入执行待办阶段。"
+}

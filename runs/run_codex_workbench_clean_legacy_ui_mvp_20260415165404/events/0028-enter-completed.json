@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_enter_completed_20260415092344",
+  "event_type": "stage_entered",
+  "actor": "system",
+  "at": "2026-04-15T09:23:44Z",
+  "note": "review 通过并已生成最终总结，本次 run 收尾完成。",
+  "stage": "completed",
+  "run_status": "completed"
+}

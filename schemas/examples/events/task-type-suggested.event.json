@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_task_type_suggested_001",
+  "event_type": "task_type_classified",
+  "actor": "ai",
+  "task_type": "general",
+  "suggested_task_type": "feature",
+  "task_type_status": "tentative",
+  "task_type_reason": "当前需求是在已有项目上增加一段能力，更像对现有功能链路的扩展。",
+  "task_type_description": "feature 适合在现有项目中新增能力、扩展流程或补齐一段功能链路。",
+  "note": "AI 已给出初步任务分类，等待开发者确认。"
+}

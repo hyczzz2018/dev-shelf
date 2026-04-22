@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_artifact_spec_in-review_20260415004808",
+  "event_type": "artifact_status_changed",
+  "actor": "ai",
+  "at": "2026-04-15T00:48:08Z",
+  "note": "已按 template.spec 产出第二阶段 Web Workbench spec；人工确认前不允许生成 reuse_decision、execution_todo 或修改 codex-workbench 代码。",
+  "artifact_id": "spec",
+  "artifact_status": "in_review",
+  "title": "项目 spec",
+  "path": "docs/codex_workbench_web_workbench_gate/spec.md",
+  "produced_by": "template.spec"
+}

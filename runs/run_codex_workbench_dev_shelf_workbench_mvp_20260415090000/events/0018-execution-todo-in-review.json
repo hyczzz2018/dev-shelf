@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_artifact_execution-todo_in-review_20260415024532",
+  "event_type": "artifact_status_changed",
+  "actor": "ai",
+  "at": "2026-04-15T02:45:32Z",
+  "note": "已按 template.execution-todo 产出执行待办，等待开发者确认后才能进入代码实现。",
+  "artifact_id": "execution_todo",
+  "artifact_status": "in_review",
+  "title": "执行待办",
+  "path": "docs/codex_workbench_dev_shelf_workbench_mvp/execution-todo.md",
+  "produced_by": "template.execution-todo"
+}

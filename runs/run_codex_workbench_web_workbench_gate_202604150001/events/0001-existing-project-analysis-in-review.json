@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_artifact_existing-project-analysis_in-review_20260415002354",
+  "event_type": "artifact_status_changed",
+  "actor": "ai",
+  "at": "2026-04-15T00:23:54Z",
+  "note": "已按现有项目改造流程产出 existing_project_analysis；人工确认前不允许进入 spec、execution_todo 或修改 codex-workbench 代码。",
+  "artifact_id": "existing_project_analysis",
+  "artifact_status": "in_review",
+  "title": "现有项目分析",
+  "path": "docs/codex_workbench_web_workbench_gate/existing-project-analysis.md",
+  "produced_by": "template.existing-project-analysis"
+}

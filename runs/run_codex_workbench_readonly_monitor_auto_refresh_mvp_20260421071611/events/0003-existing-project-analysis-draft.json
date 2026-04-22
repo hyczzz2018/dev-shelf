@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "event_type": "artifact_status_changed",
+  "actor": "ai",
+  "artifact_id": "existing_project_analysis",
+  "artifact_status": "draft",
+  "title": "现有项目分析",
+  "path": "docs/codex_workbench_readonly_monitor_auto_refresh_mvp/existing-project-analysis.md",
+  "produced_by": "template.existing-project-analysis",
+  "note": "已完成 codex-workbench 只读监控台与自动刷新最小改造的现有项目分析，等待人工确认。"
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_enter_confirmed-requirement_20260415023106",
+  "event_type": "stage_entered",
+  "actor": "system",
+  "at": "2026-04-15T02:31:06Z",
+  "note": "现有项目分析已提交人工确认；确认前不进入 spec。",
+  "stage": "confirmed_requirement",
+  "run_status": "awaiting_human",
+  "next_allowed": [
+    "spec_drafting"
+  ]
+}

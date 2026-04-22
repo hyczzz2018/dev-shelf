@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_dev_shelf_runs_implementation_plan_draft",
+  "event_type": "artifact_status_changed",
+  "actor": "ai",
+  "artifact_id": "implementation_plan",
+  "artifact_status": "draft",
+  "title": "书架推进计划",
+  "path": "/home/hyc/projects/dev-shelf/docs/dev_shelf_runs/implementation-plan.md",
+  "produced_by": "playbook.new-project-from-confirmed-requirement",
+  "note": "已生成书架推进计划草稿。"
+}

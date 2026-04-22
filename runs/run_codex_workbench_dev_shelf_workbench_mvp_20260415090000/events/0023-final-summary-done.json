@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_artifact_final-summary_done_20260415035236",
+  "event_type": "artifact_status_changed",
+  "actor": "ai",
+  "at": "2026-04-15T03:52:36Z",
+  "note": "已完成本轮最小可用改造总结。",
+  "artifact_id": "final_summary",
+  "artifact_status": "done",
+  "title": "最终总结",
+  "path": "runs/run_codex_workbench_dev_shelf_workbench_mvp_20260415090000/artifacts/final-summary.md",
+  "produced_by": "dev-shelf-final-summary"
+}

@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.0",
+  "id": "template.spec",
+  "kind": "template",
+  "name": "spec 模板",
+  "version": "0.1.0",
+  "status": "active",
+  "purpose": "把已确认需求转成结构化设计文档，统一 spec 的输出骨架。",
+  "summary": "这个模板负责回答怎么设计和实现，不负责替代需求确认。",
+  "trigger": {
+    "task_types": [
+      "new-project",
+      "feature",
+      "bugfix",
+      "refactor",
+      "automation",
+      "structured-llm-app",
+      "general"
+    ],
+    "current_stages": [
+      "confirmed_requirement",
+      "skill_selection",
+      "spec_drafting"
+    ],
+    "signals": [
+      "需求已经拍板",
+      "需要开始讨论技术形态、边界、数据结构和接口",
+      "需要统一 spec 输出格式"
+    ],
+    "not_for": [
+      "需求还在发散时",
+      "只需要执行待办时",
+      "还没搞清楚用户目标和范围时"
+    ]
+  },
+  "inputs": [
+    {
+      "artifact_id": "requirement_confirmation_checklist",
+      "title": "需求确认清单",
+      "required": true,
+      "format": "markdown",
+      "description": "spec 的前提是需求、范围和模型边界已经相对稳定。",
+      "source": "mixed",
+      "stage": "requirement_confirmation",
+      "path_hint": "templates/requirement-confirmation-checklist-zh.md"
+    },
+    {
+      "artifact_id": "discussion_notes",
+      "title": "讨论结论",
+      "required": false,
+      "format": "markdown",
+      "description": "如果需求做过讨论，建议把关键结论一并带入 spec。",
+      "source": "mixed",
+      "stage": "discussion"
+    },
+    {
+      "artifact_id": "existing_project_analysis",
+      "title": "现有项目分析",
+      "required": false,
+      "format": "markdown",
+      "description": "如果本次是在改造已有项目，spec 应基于旧系统入口、当前行为、保持不变的行为和风险分析来写。",
+      "source": "mixed",
+      "stage": "skill_selection",
+      "path_hint": "templates/existing-project-analysis-template-zh.md"
+    }
+  ],
+  "outputs": [
+    {
+      "artifact_id": "spec",
+      "title": "项目 spec",
+      "required": true,
+      "format": "markdown",
+      "description": "覆盖目标、范围、技术形态、模型边界、数据结构、API、项目结构和风险项。",
+      "source": "mixed",
+      "stage": "spec_drafting",
+      "path_hint": "templates/spec-template-zh.md"
+    }
+  ],
+  "entry_conditions": [
+    {
+      "field": "artifacts.requirement_confirmation_checklist.status",
+      "operator": "in",
+      "value": [
+        "approved",
+        "done"
+      ],
+      "reason": "没有完成需求确认时，不应该直接写 spec。"
+    }
+  ],
+  "exit_conditions": [
+    {
+      "field": "artifacts.spec.status",
+      "operator": "in",
+      "value": [
+        "approved",
+        "done"
+      ],
+      "reason": "进入复用判断或待办拆解前，spec 必须经过人工确认。"
+    }
+  ],
+  "human_gate": {
+    "required": true,
+    "label": "spec 人工确认",
+    "before_exit": true,
+    "owners": [
+      "developer"
+    ]
+  },
+  "rollback_to": {
+    "stage_id": "requirement_confirmation",
+    "when": [
+      "写 spec 时发现目标结果无法准确复述",
+      "发现本期范围和非目标仍不清楚",
+      "接口或数据结构设计暴露出需求边界缺失"
+    ]
+  },
+  "references": [
+    "templates/spec-template-zh.md",
+    "templates/requirement-vs-spec-vs-todo-zh.md"
+  ],
+  "recommended_next": [
+    "template.reuse-decision",
+    "template.execution-todo"
+  ]
+}

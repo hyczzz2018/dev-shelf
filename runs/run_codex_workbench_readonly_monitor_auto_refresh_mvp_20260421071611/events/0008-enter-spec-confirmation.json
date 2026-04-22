@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "event_type": "stage_entered",
+  "actor": "system",
+  "stage": "spec_confirmation",
+  "run_status": "in_progress",
+  "note": "Enter stage `spec_confirmation`."
+}

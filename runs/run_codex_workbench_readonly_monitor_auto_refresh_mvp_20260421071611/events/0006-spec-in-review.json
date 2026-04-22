@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "event_type": "artifact_status_changed",
+  "actor": "ai",
+  "artifact_id": "spec",
+  "artifact_status": "in_review",
+  "title": "项目 spec",
+  "path": "docs/codex_workbench_readonly_monitor_auto_refresh_mvp/spec.md",
+  "produced_by": "template.spec",
+  "note": "已产出 codex-workbench 只读监控台与自动刷新最小改造 spec，等待人工确认。"
+}

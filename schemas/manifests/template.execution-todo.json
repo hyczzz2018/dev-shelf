@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0",
+  "id": "template.execution-todo",
+  "kind": "template",
+  "name": "执行待办模板",
+  "version": "0.1.0",
+  "status": "active",
+  "purpose": "把已确认的 spec 拆成可执行任务，明确依赖关系和完成标准。",
+  "summary": "这个模板不再讨论方案是否成立，只负责把确定的方案变成执行动作。",
+  "trigger": {
+    "task_types": [
+      "new-project",
+      "feature",
+      "bugfix",
+      "refactor",
+      "automation",
+      "structured-llm-app",
+      "general"
+    ],
+    "current_stages": [
+      "spec_confirmation",
+      "implementation_planning"
+    ],
+    "signals": [
+      "spec 已经成型",
+      "需要把方案拆成执行顺序",
+      "准备进入实现阶段"
+    ],
+    "not_for": [
+      "需求还没确认时",
+      "spec 还没成型时",
+      "仍在讨论是否换方案时"
+    ]
+  },
+  "inputs": [
+    {
+      "artifact_id": "spec",
+      "title": "项目 spec",
+      "required": true,
+      "format": "markdown",
+      "description": "待办拆解必须建立在已成型的 spec 上。",
+      "source": "mixed",
+      "stage": "spec_confirmation",
+      "path_hint": "templates/spec-template-zh.md"
+    },
+    {
+      "artifact_id": "reuse_decision",
+      "title": "复用判断",
+      "required": true,
+      "format": "markdown",
+      "description": "拆执行待办前应知道哪些基础设施要复用，哪些部分需要新写。",
+      "source": "mixed",
+      "stage": "reuse_decision",
+      "path_hint": "templates/reuse-decision-template-zh.md"
+    }
+  ],
+  "outputs": [
+    {
+      "artifact_id": "execution_todo",
+      "title": "执行待办",
+      "required": true,
+      "format": "markdown",
+      "description": "按执行顺序列出任务项、依赖关系和完成标准。",
+      "source": "mixed",
+      "stage": "implementation_planning",
+      "path_hint": "templates/execution-todo-template-zh.md"
+    }
+  ],
+  "entry_conditions": [
+    {
+      "field": "artifacts.spec.status",
+      "operator": "in",
+      "value": [
+        "approved",
+        "done"
+      ],
+      "reason": "spec 未确认前，不应直接拆执行待办。"
+    },
+    {
+      "field": "artifacts.reuse_decision.status",
+      "operator": "in",
+      "value": [
+        "approved",
+        "done"
+      ],
+      "reason": "待办拆解前应先明确复用边界。"
+    }
+  ],
+  "exit_conditions": [
+    {
+      "field": "artifacts.execution_todo.status",
+      "operator": "in",
+      "value": [
+        "approved",
+        "done"
+      ],
+      "reason": "进入代码实现前，执行待办必须经过人工确认。"
+    }
+  ],
+  "human_gate": {
+    "required": true,
+    "label": "执行待办人工确认",
+    "before_exit": true,
+    "owners": [
+      "developer"
+    ]
+  },
+  "rollback_to": {
+    "stage_id": "spec_confirmation",
+    "when": [
+      "拆待办时发现方案本身仍有争议",
+      "前置依赖和完成标准无法落下去",
+      "待办阶段重新冒出需求范围变更"
+    ]
+  },
+  "references": [
+    "templates/execution-todo-template-zh.md",
+    "templates/requirement-vs-spec-vs-todo-zh.md"
+  ],
+  "recommended_next": [
+    "stage.execution",
+    "stage.review"
+  ]
+}

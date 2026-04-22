@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_artifact_spec_approved_20260415090556",
+  "event_type": "artifact_status_changed",
+  "actor": "human",
+  "at": "2026-04-15T09:05:56Z",
+  "note": "开发者已确认 spec 通过，可以进入复用判断。",
+  "artifact_id": "spec",
+  "artifact_status": "approved",
+  "title": "项目 spec",
+  "path": "docs/codex_workbench_clean_legacy_ui_mvp/spec.md",
+  "produced_by": "template.spec"
+}

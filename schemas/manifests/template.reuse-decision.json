@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0",
+  "id": "template.reuse-decision",
+  "kind": "template",
+  "name": "复用判断模板",
+  "version": "0.1.0",
+  "status": "active",
+  "purpose": "在进入实现前明确哪些基础设施可以复用、哪些只能参考、哪些必须重写。",
+  "summary": "这个模板负责收敛复用边界，防止 AI 在执行阶段硬套旧项目。",
+  "trigger": {
+    "task_types": [
+      "new-project",
+      "feature",
+      "bugfix",
+      "refactor",
+      "automation",
+      "structured-llm-app",
+      "general"
+    ],
+    "current_stages": [
+      "spec_drafting",
+      "spec_confirmation",
+      "reuse_decision"
+    ],
+    "signals": [
+      "已经有可参考的历史项目或基础设施模式",
+      "spec 已经初步成型，需要明确复用边界",
+      "担心 AI 在实现期乱套旧项目"
+    ],
+    "not_for": [
+      "没有任何参考资产时",
+      "需求还没确认时",
+      "还没进入 spec 阶段时"
+    ]
+  },
+  "inputs": [
+    {
+      "artifact_id": "requirement_confirmation_checklist",
+      "title": "需求确认清单",
+      "required": true,
+      "format": "markdown",
+      "description": "复用判断必须以已确认的需求边界为前提。",
+      "source": "mixed",
+      "stage": "requirement_confirmation",
+      "path_hint": "templates/requirement-confirmation-checklist-zh.md"
+    },
+    {
+      "artifact_id": "spec",
+      "title": "项目 spec",
+      "required": true,
+      "format": "markdown",
+      "description": "复用边界应结合当前 spec 来判断，不能脱离设计上下文。",
+      "source": "mixed",
+      "stage": "spec_drafting",
+      "path_hint": "templates/spec-template-zh.md"
+    },
+    {
+      "artifact_id": "existing_project_analysis",
+      "title": "现有项目分析",
+      "required": false,
+      "format": "markdown",
+      "description": "如果本次是在改造已有项目，复用判断应结合旧系统中可复用代码、结构和不建议改动的部分。",
+      "source": "mixed",
+      "stage": "skill_selection",
+      "path_hint": "templates/existing-project-analysis-template-zh.md"
+    }
+  ],
+  "outputs": [
+    {
+      "artifact_id": "reuse_decision",
+      "title": "复用判断",
+      "required": true,
+      "format": "markdown",
+      "description": "明确可直接复用、只能参考和明确不能复用的部分，并给出理由。",
+      "source": "mixed",
+      "stage": "reuse_decision",
+      "path_hint": "templates/reuse-decision-template-zh.md"
+    }
+  ],
+  "entry_conditions": [
+    {
+      "field": "artifacts.requirement_confirmation_checklist.status",
+      "operator": "in",
+      "value": [
+        "approved",
+        "done"
+      ],
+      "reason": "需求边界未确认时，不应开始复用判断。"
+    },
+    {
+      "field": "artifacts.spec.status",
+      "operator": "in",
+      "value": [
+        "approved",
+        "done"
+      ],
+      "reason": "spec 未人工确认前，不应开始复用判断。"
+    }
+  ],
+  "exit_conditions": [
+    {
+      "field": "artifacts.reuse_decision.status",
+      "operator": "in",
+      "value": [
+        "approved",
+        "done"
+      ],
+      "reason": "进入待办拆解前，复用判断必须经过人工确认。"
+    }
+  ],
+  "human_gate": {
+    "required": true,
+    "label": "复用判断人工确认",
+    "before_exit": true,
+    "owners": [
+      "developer"
+    ]
+  },
+  "rollback_to": {
+    "stage_id": "requirement_confirmation",
+    "when": [
+      "发现历史资产假设与当前业务冲突",
+      "复用判断暴露出需求范围仍不稳定",
+      "基础设施可复用但业务流程需要完全重建"
+    ]
+  },
+  "references": [
+    "templates/reuse-decision-template-zh.md",
+    "templates/requirement-vs-spec-vs-todo-zh.md",
+    "skills/structured-llm-app/SKILL.md"
+  ],
+  "recommended_next": [
+    "template.execution-todo",
+    "stage.execution"
+  ]
+}

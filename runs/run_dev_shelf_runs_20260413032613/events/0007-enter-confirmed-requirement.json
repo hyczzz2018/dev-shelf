@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_dev_shelf_runs_enter_confirmed_requirement",
+  "event_type": "stage_entered",
+  "actor": "system",
+  "stage": "confirmed_requirement",
+  "run_status": "ready_for_next_stage",
+  "next_allowed": [
+    "skill_selection",
+    "spec_drafting"
+  ],
+  "note": "需求确认清单已通过，进入已确认需求阶段。"
+}

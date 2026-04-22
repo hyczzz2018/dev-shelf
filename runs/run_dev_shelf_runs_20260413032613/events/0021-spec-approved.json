@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_artifact_spec_approved_20260413075729",
+  "event_type": "artifact_status_changed",
+  "actor": "ai",
+  "at": "2026-04-13T07:57:29Z",
+  "note": "补充 review 阶段完成规则，明确 validate-run-report 作为 execution 阶段结果和 review 输入。",
+  "artifact_id": "spec",
+  "artifact_status": "approved",
+  "title": "项目 spec",
+  "path": "/home/hyc/projects/dev-shelf/docs/dev_shelf_runs/spec.md",
+  "produced_by": "template.spec"
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_enter_reuse-decision_20260415023721",
+  "event_type": "stage_entered",
+  "actor": "system",
+  "at": "2026-04-15T02:37:21Z",
+  "note": "按 router 指向进入复用判断阶段。",
+  "stage": "reuse_decision",
+  "run_status": "in_progress",
+  "next_allowed": [
+    "implementation_planning"
+  ]
+}

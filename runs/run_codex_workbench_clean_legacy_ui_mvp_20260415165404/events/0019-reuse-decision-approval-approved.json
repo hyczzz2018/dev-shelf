@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_gate_reuse-decision-approval_approved_20260415090825",
+  "event_type": "gate_status_changed",
+  "actor": "human",
+  "at": "2026-04-15T09:08:25Z",
+  "note": "复用判断人工确认通过。",
+  "gate_id": "reuse_decision_approval",
+  "gate_status": "approved",
+  "label": "复用判断人工确认",
+  "required_for_stage": "implementation_planning",
+  "owner": "developer",
+  "decision_note": "开发者已确认复用判断通过。"
+}

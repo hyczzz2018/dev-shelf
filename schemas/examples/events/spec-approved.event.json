@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_spec_approved_001",
+  "event_type": "artifact_status_changed",
+  "actor": "human",
+  "artifact_id": "spec",
+  "artifact_status": "approved",
+  "note": "第一轮 spec 评审通过。"
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_artifact_review-report_done_20260415035232",
+  "event_type": "artifact_status_changed",
+  "actor": "ai",
+  "at": "2026-04-15T03:52:32Z",
+  "note": "review 检查通过，无阻塞问题。",
+  "artifact_id": "review_report",
+  "artifact_status": "done",
+  "title": "review 报告",
+  "path": "runs/run_codex_workbench_dev_shelf_workbench_mvp_20260415090000/artifacts/review-report.md",
+  "produced_by": "dev-shelf-review"
+}

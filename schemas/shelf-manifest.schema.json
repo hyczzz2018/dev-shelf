@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dev-shelf.local/schemas/shelf-manifest.schema.json",
+  "title": "dev-shelf Shelf Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "kind",
+    "name",
+    "purpose",
+    "trigger",
+    "inputs",
+    "outputs",
+    "references"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "catalog",
+        "playbook",
+        "skill",
+        "template",
+        "asset",
+        "rule"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "default": "0.1.0"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "active",
+        "deprecated"
+      ],
+      "default": "active"
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summary": {
+      "type": "string"
+    },
+    "trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_types",
+        "current_stages"
+      ],
+      "properties": {
+        "task_types": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "new-project",
+              "feature",
+              "bugfix",
+              "refactor",
+              "automation",
+              "analysis",
+              "structured-llm-app",
+              "general"
+            ]
+          }
+        },
+        "current_stages": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/stageId"
+          }
+        },
+        "signals": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "not_for": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifactSlot"
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/artifactSlot"
+      }
+    },
+    "entry_conditions": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/condition"
+      }
+    },
+    "exit_conditions": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/condition"
+      }
+    },
+    "human_gate": {
+      "$ref": "#/$defs/humanGateRequirement"
+    },
+    "rollback_to": {
+      "$ref": "#/$defs/rollbackRule"
+    },
+    "references": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "reusable_assets": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/assetRef"
+      }
+    },
+    "recommended_next": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$"
+      }
+    }
+  },
+  "$defs": {
+    "stageId": {
+      "type": "string",
+      "enum": [
+        "idea",
+        "requirements_drafting",
+        "requirement_confirmation",
+        "discussion",
+        "routing",
+        "skill_selection",
+        "confirmed_requirement",
+        "reuse_decision",
+        "spec_drafting",
+        "spec_confirmation",
+        "implementation_planning",
+        "execution",
+        "review",
+        "completed"
+      ]
+    },
+    "artifactSlot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "title",
+        "required",
+        "description"
+      ],
+      "properties": {
+        "artifact_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "markdown",
+            "json",
+            "yaml",
+            "code",
+            "text",
+            "image",
+            "other"
+          ],
+          "default": "markdown"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "human",
+            "ai",
+            "mixed"
+          ],
+          "default": "mixed"
+        },
+        "stage": {
+          "$ref": "#/$defs/stageId"
+        },
+        "path_hint": {
+          "type": "string"
+        }
+      }
+    },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "operator",
+        "reason"
+      ],
+      "properties": {
+        "field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operator": {
+          "type": "string",
+          "enum": [
+            "exists",
+            "not_exists",
+            "eq",
+            "ne",
+            "in",
+            "not_in",
+            "contains",
+            "not_contains",
+            "gte",
+            "lte",
+            "true",
+            "false"
+          ]
+        },
+        "value": {},
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "humanGateRequirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "label",
+        "before_exit"
+      ],
+      "properties": {
+        "required": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "before_exit": {
+          "type": "boolean"
+        },
+        "owners": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "rollbackRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stage_id",
+        "when"
+      ],
+      "properties": {
+        "stage_id": {
+          "$ref": "#/$defs/stageId"
+        },
+        "when": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "assetRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "reuse_level",
+        "reason"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reuse_level": {
+          "type": "string",
+          "enum": [
+            "direct",
+            "adapt",
+            "reference"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

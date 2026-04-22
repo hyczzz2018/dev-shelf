@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dev-shelf.local/schemas/state-event.schema.json",
+  "title": "dev-shelf State Event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_type",
+    "actor"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "event_id": {
+      "type": "string",
+      "pattern": "^evt_[a-z0-9_-]+$"
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "artifact_status_changed",
+        "gate_status_changed",
+        "stage_entered",
+        "rollback_requested",
+        "task_type_classified"
+      ]
+    },
+    "actor": {
+      "type": "string",
+      "enum": [
+        "human",
+        "ai",
+        "system"
+      ]
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "note": {
+      "type": "string"
+    },
+    "artifact_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "artifact_status": {
+      "type": "string",
+      "enum": [
+        "missing",
+        "draft",
+        "in_review",
+        "approved",
+        "rejected",
+        "done"
+      ]
+    },
+    "title": {
+      "type": "string"
+    },
+    "path": {
+      "type": "string"
+    },
+    "produced_by": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "gate_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "gate_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected",
+        "waived"
+      ]
+    },
+    "label": {
+      "type": "string"
+    },
+    "required_for_stage": {
+      "$ref": "#/$defs/stageId"
+    },
+    "owner": {
+      "type": "string"
+    },
+    "decision_note": {
+      "type": "string"
+    },
+    "stage": {
+      "$ref": "#/$defs/stageId"
+    },
+    "run_status": {
+      "type": "string",
+      "enum": [
+        "in_progress",
+        "awaiting_human",
+        "blocked",
+        "ready_for_next_stage",
+        "completed",
+        "rolled_back",
+        "cancelled"
+      ]
+    },
+    "next_allowed": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/stageId"
+      }
+    },
+    "rollback_to": {
+      "$ref": "#/$defs/stageId"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "rollback_target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stage_id",
+        "reason"
+      ],
+      "properties": {
+        "stage_id": {
+          "$ref": "#/$defs/stageId"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "task_type": {
+      "type": "string",
+      "enum": [
+        "new-project",
+        "feature",
+        "bugfix",
+        "refactor",
+        "automation",
+        "analysis",
+        "structured-llm-app",
+        "general"
+      ]
+    },
+    "suggested_task_type": {
+      "type": "string",
+      "enum": [
+        "new-project",
+        "feature",
+        "bugfix",
+        "refactor",
+        "automation",
+        "analysis",
+        "structured-llm-app",
+        "general"
+      ]
+    },
+    "task_type_status": {
+      "type": "string",
+      "enum": [
+        "tentative",
+        "confirmed"
+      ]
+    },
+    "task_type_reason": {
+      "type": "string"
+    },
+    "task_type_description": {
+      "type": "string"
+    },
+    "project_context": {
+      "type": "string",
+      "enum": [
+        "new_project",
+        "existing_project",
+        "unknown"
+      ]
+    },
+    "requires_existing_project_analysis": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "task_type_classified"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "task_type_status"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "task_type"
+            ]
+          },
+          {
+            "required": [
+              "suggested_task_type"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "artifact_status_changed"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "artifact_id",
+          "artifact_status"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "gate_status_changed"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "gate_id",
+          "gate_status"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "stage_entered"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "stage"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "rollback_requested"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "rollback_to",
+          "reason"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "stageId": {
+      "type": "string",
+      "enum": [
+        "idea",
+        "requirements_drafting",
+        "requirement_confirmation",
+        "discussion",
+        "routing",
+        "skill_selection",
+        "confirmed_requirement",
+        "reuse_decision",
+        "spec_drafting",
+        "spec_confirmation",
+        "implementation_planning",
+        "execution",
+        "review",
+        "completed"
+      ]
+    }
+  }
+}

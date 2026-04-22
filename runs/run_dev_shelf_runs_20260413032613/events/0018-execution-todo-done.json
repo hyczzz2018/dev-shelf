@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_dev_shelf_runs_execution_todo_done",
+  "event_type": "artifact_status_changed",
+  "actor": "ai",
+  "artifact_id": "execution_todo",
+  "artifact_status": "done",
+  "title": "执行待办",
+  "path": "/home/hyc/projects/dev-shelf/docs/dev_shelf_runs/execution-todo.md",
+  "produced_by": "template.execution-todo",
+  "note": "已完成执行待办拆解，run 已具备进入 execution 的条件。"
+}

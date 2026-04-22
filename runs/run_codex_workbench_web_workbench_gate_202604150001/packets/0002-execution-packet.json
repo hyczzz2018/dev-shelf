@@ -1,0 +1,84 @@
+{
+  "packet_version": "1.0",
+  "decision_type": "wait_for_human",
+  "ready": false,
+  "run_id": "run_codex_workbench_web_workbench_gate_202604150001",
+  "current_stage": "confirmed_requirement",
+  "run_status": "awaiting_human",
+  "target": [
+    "existing_project_analysis_approval"
+  ],
+  "pending_human_gates": [
+    {
+      "gate_id": "existing_project_analysis_approval",
+      "label": "现有项目分析人工确认",
+      "required_for_stage": "spec_drafting",
+      "owner": "developer",
+      "status": "pending",
+      "decision_note": "`existing_project_analysis` 已产出，必须人工确认后才能进入下一阶段。"
+    }
+  ],
+  "router_result": {
+    "run_id": "run_codex_workbench_web_workbench_gate_202604150001",
+    "current_stage": "confirmed_requirement",
+    "status": "awaiting_human",
+    "decision_type": "wait_for_human",
+    "target": [
+      "existing_project_analysis_approval"
+    ],
+    "reason": "当前运行正在等待人工确认，暂不自动推进。",
+    "pending_human_gates": [
+      {
+        "gate_id": "existing_project_analysis_approval",
+        "label": "现有项目分析人工确认",
+        "required_for_stage": "spec_drafting",
+        "owner": "developer",
+        "status": "pending",
+        "decision_note": "`existing_project_analysis` 已产出，必须人工确认后才能进入下一阶段。"
+      }
+    ],
+    "after_approval_candidates": [
+      {
+        "id": "playbook.new-project-from-confirmed-requirement",
+        "kind": "playbook",
+        "score": 5,
+        "outputs": [
+          "implementation_plan"
+        ],
+        "recommended_next": [
+          "skill.structured-llm-app",
+          "template.spec",
+          "template.reuse-decision",
+          "template.execution-todo",
+          "stage.execution"
+        ],
+        "reasons": [
+          "产物 `implementation_plan` 还不存在或仍是缺失状态。"
+        ]
+      },
+      {
+        "id": "template.existing-project-analysis",
+        "kind": "template",
+        "score": 4,
+        "outputs": [
+          "existing_project_analysis"
+        ],
+        "recommended_next": [
+          "template.reuse-decision",
+          "stage.reuse_decision",
+          "template.spec",
+          "stage.spec_drafting"
+        ],
+        "reasons": [
+          "产物 `existing_project_analysis` 当前状态为 `in_review`。",
+          "该单元已经被当前运行选中。"
+        ]
+      }
+    ]
+  },
+  "execution_instructions": [
+    "不要继续推进执行节点。",
+    "把 pending human gate 展示给人工确认。",
+    "人工给出结论后，生成 gate_status_changed event 并交给 state updater。"
+  ]
+}

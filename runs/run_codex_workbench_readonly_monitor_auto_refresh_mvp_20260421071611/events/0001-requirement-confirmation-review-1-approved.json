@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "event_type": "gate_status_changed",
+  "actor": "human",
+  "gate_id": "requirement_confirmation_review_1",
+  "gate_status": "approved",
+  "decision_note": "需求确认清单已人工确认通过。"
+}

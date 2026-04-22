@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "project_name": "老项目设置页重构",
+  "project_slug": "legacy_settings_refactor",
+  "request_summary": "按 dev-shelf 流程改造现有项目里的设置页结构，先分析旧系统，再决定 spec 和执行方案。",
+  "requirement_draft": "我想用 dev-shelf 改造一个现有项目里的设置页。当前页面逻辑越来越难维护，希望在不改变用户可见行为的前提下整理组件结构、配置读取和保存流程。先不要直接改代码，也不要直接出 spec，需要先分析旧系统。",
+  "task_type": "general",
+  "suggested_task_type": "refactor",
+  "task_type_status": "tentative",
+  "task_type_reason": "用户明确是在现有项目中调整结构，并要求不改变外部行为，更像 refactor。",
+  "task_type_description": "refactor 适合在不改变外部行为的前提下，调整结构、分层或可维护性。",
+  "project_context": "existing_project",
+  "requires_existing_project_analysis": true,
+  "mode": "standard",
+  "constraints": [
+    "不破坏现有行为",
+    "不改变现有用户可见文案",
+    "先分析旧系统，再决定是否进入 spec"
+  ],
+  "notes": [
+    "现有项目路径：/home/hyc/projects/legacy-app",
+    "已知相关文件：src/pages/settings/index.tsx、src/services/settings.ts",
+    "必须保持不变的行为：保存设置后的提示、校验规则和已有接口路径保持不变"
+  ]
+}

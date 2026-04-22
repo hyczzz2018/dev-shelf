@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_artifact_existing-project-analysis_approved_20260415023346",
+  "event_type": "artifact_status_changed",
+  "actor": "human",
+  "at": "2026-04-15T02:33:46Z",
+  "note": "开发者已确认现有项目分析通过，可以进入 spec。",
+  "artifact_id": "existing_project_analysis",
+  "artifact_status": "approved",
+  "title": "现有项目分析",
+  "path": "docs/codex_workbench_dev_shelf_workbench_mvp/existing-project-analysis.md",
+  "produced_by": "template.existing-project-analysis"
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_artifact_spec_in-review_20260415023518",
+  "event_type": "artifact_status_changed",
+  "actor": "ai",
+  "at": "2026-04-15T02:35:18Z",
+  "note": "已按 template.spec 产出第一轮最小可用改造 spec，等待开发者确认后才能进入复用判断。",
+  "artifact_id": "spec",
+  "artifact_status": "in_review",
+  "title": "项目 spec",
+  "path": "docs/codex_workbench_dev_shelf_workbench_mvp/spec.md",
+  "produced_by": "template.spec"
+}

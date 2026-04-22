@@ -1,0 +1,176 @@
+{
+  "packet_version": "1.0",
+  "decision_type": "run_manifest",
+  "ready": true,
+  "run_id": "run_codex_workbench_dev_shelf_workbench_mvp_20260415090000",
+  "current_stage": "implementation_planning",
+  "run_status": "in_progress",
+  "target": "template.execution-todo",
+  "manifest": {
+    "id": "template.execution-todo",
+    "kind": "template",
+    "name": "执行待办模板",
+    "purpose": "把已确认的 spec 拆成可执行任务，明确依赖关系和完成标准。",
+    "summary": "这个模板不再讨论方案是否成立，只负责把确定的方案变成执行动作。"
+  },
+  "inputs": [
+    {
+      "artifact_id": "spec",
+      "title": "项目 spec",
+      "required": true,
+      "expected_format": "markdown",
+      "expected_stage": "spec_confirmation",
+      "description": "待办拆解必须建立在已成型的 spec 上。",
+      "source": "mixed",
+      "path_hint": "templates/spec-template-zh.md",
+      "current_status": "approved",
+      "current_path": "docs/codex_workbench_dev_shelf_workbench_mvp/spec.md",
+      "available": true
+    },
+    {
+      "artifact_id": "reuse_decision",
+      "title": "复用判断",
+      "required": true,
+      "expected_format": "markdown",
+      "expected_stage": "reuse_decision",
+      "description": "拆执行待办前应知道哪些基础设施要复用，哪些部分需要新写。",
+      "source": "mixed",
+      "path_hint": "templates/reuse-decision-template-zh.md",
+      "current_status": "approved",
+      "current_path": "docs/codex_workbench_dev_shelf_workbench_mvp/reuse-decision.md",
+      "available": true
+    }
+  ],
+  "missing_required_inputs": [],
+  "outputs_to_produce": [
+    {
+      "artifact_id": "execution_todo",
+      "title": "执行待办",
+      "required": true,
+      "format": "markdown",
+      "stage": "implementation_planning",
+      "description": "按执行顺序列出任务项、依赖关系和完成标准。",
+      "path_hint": "templates/execution-todo-template-zh.md",
+      "current_status": "missing",
+      "current_path": null,
+      "state_event_on_draft": {
+        "schema_version": "1.0",
+        "event_type": "artifact_status_changed",
+        "actor": "ai",
+        "artifact_id": "execution_todo",
+        "artifact_status": "draft",
+        "title": "执行待办",
+        "produced_by": "template.execution-todo",
+        "note": "template.execution-todo produced `execution_todo` draft."
+      },
+      "state_event_on_approved": {
+        "schema_version": "1.0",
+        "event_type": "artifact_status_changed",
+        "actor": "human",
+        "artifact_id": "execution_todo",
+        "artifact_status": "approved",
+        "title": "执行待办",
+        "produced_by": "template.execution-todo",
+        "note": "`execution_todo` approved after review."
+      }
+    }
+  ],
+  "pending_outputs": [
+    {
+      "artifact_id": "execution_todo",
+      "title": "执行待办",
+      "required": true,
+      "format": "markdown",
+      "stage": "implementation_planning",
+      "description": "按执行顺序列出任务项、依赖关系和完成标准。",
+      "path_hint": "templates/execution-todo-template-zh.md",
+      "current_status": "missing",
+      "current_path": null,
+      "state_event_on_draft": {
+        "schema_version": "1.0",
+        "event_type": "artifact_status_changed",
+        "actor": "ai",
+        "artifact_id": "execution_todo",
+        "artifact_status": "draft",
+        "title": "执行待办",
+        "produced_by": "template.execution-todo",
+        "note": "template.execution-todo produced `execution_todo` draft."
+      },
+      "state_event_on_approved": {
+        "schema_version": "1.0",
+        "event_type": "artifact_status_changed",
+        "actor": "human",
+        "artifact_id": "execution_todo",
+        "artifact_status": "approved",
+        "title": "执行待办",
+        "produced_by": "template.execution-todo",
+        "note": "`execution_todo` approved after review."
+      }
+    }
+  ],
+  "references_to_load": [
+    "templates/execution-todo-template-zh.md",
+    "templates/requirement-vs-spec-vs-todo-zh.md"
+  ],
+  "reusable_assets": [],
+  "human_gate": {
+    "required": true,
+    "label": "执行待办人工确认",
+    "before_exit": true,
+    "owners": [
+      "developer"
+    ]
+  },
+  "stop_after_outputs": true,
+  "rollback_to": {
+    "stage_id": "spec_confirmation",
+    "when": [
+      "拆待办时发现方案本身仍有争议",
+      "前置依赖和完成标准无法落下去",
+      "待办阶段重新冒出需求范围变更"
+    ]
+  },
+  "recommended_next": [
+    "stage.execution",
+    "stage.review"
+  ],
+  "router_result": {
+    "run_id": "run_codex_workbench_dev_shelf_workbench_mvp_20260415090000",
+    "current_stage": "implementation_planning",
+    "status": "in_progress",
+    "decision_type": "run_manifest",
+    "target": "template.execution-todo",
+    "reason": "已找到满足触发条件且当前最需要运行的 manifest。",
+    "candidate_count": 1,
+    "candidates": [
+      {
+        "id": "template.execution-todo",
+        "kind": "template",
+        "score": 6,
+        "outputs": [
+          "execution_todo"
+        ],
+        "recommended_next": [
+          "stage.execution",
+          "stage.review"
+        ],
+        "reasons": [
+          "产物 `execution_todo` 还不存在或仍是缺失状态。",
+          "该单元已经被当前运行选中。"
+        ]
+      }
+    ]
+  },
+  "execution_instructions": [
+    "先读取 `references_to_load` 中列出的文档或参考代码。",
+    "只使用 `inputs` 中已确认或已生成的产物作为前提。",
+    "按 `outputs_to_produce` 的说明生成目标产物。",
+    "不要跳过 `human_gate`，需要人工确认时只产出待确认材料。",
+    "完成产物后，用对应的 `state_event_on_draft` 交给 state updater 写回状态。",
+    "人工确认通过后，再用 `state_event_on_approved` 写回状态。",
+    "本单元有强制人工确认门禁：产出目标 artifact 后必须停止。",
+    "在人工确认通过前，不允许生成下一阶段 artifact。",
+    "在 execution_todo 人工确认通过前，不允许修改项目代码。",
+    "如果命中 `rollback_to.when` 中的情况，应停止执行并发起 rollback event。"
+  ]
+}

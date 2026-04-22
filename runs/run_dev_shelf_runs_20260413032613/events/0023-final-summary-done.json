@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_artifact_final-summary_done_20260413080448",
+  "event_type": "artifact_status_changed",
+  "actor": "ai",
+  "at": "2026-04-13T08:04:48Z",
+  "note": "已生成当前 run 的最终总结。",
+  "artifact_id": "final_summary",
+  "artifact_status": "done",
+  "title": "最终总结",
+  "path": "/home/hyc/projects/dev-shelf/runs/run_dev_shelf_runs_20260413032613/artifacts/final-summary.md",
+  "produced_by": "dev-shelf-final-summary"
+}

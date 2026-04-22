@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_artifact_reuse-decision_approved_20260415090820",
+  "event_type": "artifact_status_changed",
+  "actor": "human",
+  "at": "2026-04-15T09:08:20Z",
+  "note": "开发者已确认复用判断通过，可以进入执行待办。",
+  "artifact_id": "reuse_decision",
+  "artifact_status": "approved",
+  "title": "复用判断",
+  "path": "docs/codex_workbench_clean_legacy_ui_mvp/reuse-decision.md",
+  "produced_by": "template.reuse-decision"
+}

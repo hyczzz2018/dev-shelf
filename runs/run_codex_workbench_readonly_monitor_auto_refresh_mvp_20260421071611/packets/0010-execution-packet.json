@@ -1,0 +1,45 @@
+{
+  "packet_version": "1.0",
+  "decision_type": "blocked",
+  "ready": false,
+  "run_id": "run_codex_workbench_readonly_monitor_auto_refresh_mvp_20260421071611",
+  "current_stage": "reuse_decision",
+  "run_status": "in_progress",
+  "target": "stage.implementation_planning",
+  "reason": "下一阶段需要的人工确认产物尚未通过，暂不允许推进。",
+  "blocking_items": [
+    {
+      "artifact_id": "reuse_decision",
+      "current_status": "missing",
+      "required_status": [
+        "approved",
+        "done"
+      ],
+      "reason": "进入实施规划或后续阶段前必须人工确认复用判断。"
+    }
+  ],
+  "router_result": {
+    "run_id": "run_codex_workbench_readonly_monitor_auto_refresh_mvp_20260421071611",
+    "current_stage": "reuse_decision",
+    "status": "in_progress",
+    "decision_type": "blocked",
+    "target": "stage.implementation_planning",
+    "reason": "下一阶段需要的人工确认产物尚未通过，暂不允许推进。",
+    "blocking_items": [
+      {
+        "artifact_id": "reuse_decision",
+        "current_status": "missing",
+        "required_status": [
+          "approved",
+          "done"
+        ],
+        "reason": "进入实施规划或后续阶段前必须人工确认复用判断。"
+      }
+    ]
+  },
+  "execution_instructions": [
+    "不要继续推进执行节点。",
+    "先解决 blocking_items 或补齐缺失状态。",
+    "问题解决后，生成对应 state event 并重新调用 router。"
+  ]
+}

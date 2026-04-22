@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_gate_execution-todo-approval_approved_20260415091105",
+  "event_type": "gate_status_changed",
+  "actor": "human",
+  "at": "2026-04-15T09:11:05Z",
+  "note": "执行待办人工确认通过。",
+  "gate_id": "execution_todo_approval",
+  "gate_status": "approved",
+  "label": "执行待办人工确认",
+  "required_for_stage": "execution",
+  "owner": "developer",
+  "decision_note": "开发者已确认执行待办通过。"
+}

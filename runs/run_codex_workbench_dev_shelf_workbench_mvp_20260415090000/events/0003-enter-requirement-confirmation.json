@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_enter_requirement-confirmation_20260415021136",
+  "event_type": "stage_entered",
+  "actor": "system",
+  "at": "2026-04-15T02:11:36Z",
+  "note": "需求确认清单已进入人工确认阶段，确认前不进入后续 dev-shelf 产物。",
+  "stage": "requirement_confirmation",
+  "run_status": "awaiting_human",
+  "next_allowed": [
+    "confirmed_requirement"
+  ]
+}

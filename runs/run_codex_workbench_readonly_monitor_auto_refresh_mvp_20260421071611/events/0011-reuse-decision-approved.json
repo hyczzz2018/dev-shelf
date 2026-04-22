@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "event_type": "artifact_status_changed",
+  "actor": "human",
+  "artifact_id": "reuse_decision",
+  "artifact_status": "approved",
+  "title": "复用判断",
+  "path": "docs/codex_workbench_readonly_monitor_auto_refresh_mvp/reuse-decision.md",
+  "produced_by": "template.reuse-decision",
+  "note": "复用判断已人工确认通过。"
+}

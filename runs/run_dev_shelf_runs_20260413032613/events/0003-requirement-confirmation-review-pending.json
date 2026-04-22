@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_dev_shelf_runs_requirement_confirmation_review_pending",
+  "event_type": "gate_status_changed",
+  "actor": "system",
+  "gate_id": "requirement_confirmation_review",
+  "gate_status": "pending",
+  "label": "requirement_confirmation_review",
+  "required_for_stage": "requirement_confirmation",
+  "owner": "developer",
+  "decision_note": "需求确认清单初稿已生成，等待开发者确认是否需要组内讨论，或是否可以直接进入后续书架流程。"
+}

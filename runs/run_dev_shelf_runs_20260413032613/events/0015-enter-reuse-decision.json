@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_dev_shelf_runs_enter_reuse_decision",
+  "event_type": "stage_entered",
+  "actor": "system",
+  "stage": "reuse_decision",
+  "run_status": "in_progress",
+  "next_allowed": [
+    "implementation_planning"
+  ],
+  "note": "spec 已确认，进入复用判断阶段。"
+}

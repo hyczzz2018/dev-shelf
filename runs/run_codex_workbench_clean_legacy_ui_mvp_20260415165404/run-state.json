@@ -1,0 +1,393 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_codex_workbench_clean_legacy_ui_mvp_20260415165404",
+  "project_name": "codex-workbench 清理旧会话 UI 最小改造",
+  "request_summary": "清理 codex-workbench 页面上所有旧会话相关 UI，让页面只保留 dev-shelf run 浏览、进度、等待确认、中间产物预览和推进建议。",
+  "task_type": "feature",
+  "task_type_status": "confirmed",
+  "suggested_task_type": "feature",
+  "task_type_description": "适合在现有项目中新增能力、扩展流程或补齐一段功能链路。",
+  "project_context": "existing_project",
+  "requires_existing_project_analysis": true,
+  "mode": "strict",
+  "current_stage": "completed",
+  "status": "completed",
+  "selected_units": [
+    "template.existing-project-analysis",
+    "template.spec",
+    "template.reuse-decision",
+    "template.execution-todo"
+  ],
+  "confirmed_items": [
+    {
+      "id": "requirement_draft",
+      "text": "需求草稿已导入，仍需要继续收敛成需求确认清单。",
+      "status": "assumed",
+      "confirmed_by": "ai"
+    },
+    {
+      "id": "task_type_classification",
+      "text": "任务类型已确认为 `feature`。",
+      "status": "confirmed",
+      "confirmed_by": "human",
+      "note": "这是在已有 codex-workbench 项目上清理旧 UI 并保留 dev-shelf 工作台能力，属于现有功能的增量改造。 简介：适合在现有项目中新增能力、扩展流程或补齐一段功能链路。"
+    }
+  ],
+  "unresolved_items": [],
+  "reuse_candidates": [],
+  "artifacts": [
+    {
+      "artifact_id": "requirement_draft",
+      "title": "需求拟定结果",
+      "status": "draft",
+      "path": "/home/hyc/projects/dev-shelf/docs/codex_workbench_clean_legacy_ui_mvp/requirement-draft.md",
+      "produced_by": "template.requirements-drafting",
+      "updated_at": "2026-04-15T08:54:29Z"
+    },
+    {
+      "artifact_id": "requirement_confirmation_checklist",
+      "title": "需求确认清单",
+      "status": "approved",
+      "updated_at": "2026-04-15T08:58:42Z",
+      "path": "docs/codex_workbench_clean_legacy_ui_mvp/requirement-confirmation.md",
+      "produced_by": "template.requirement-confirmation-checklist"
+    },
+    {
+      "artifact_id": "existing_project_analysis",
+      "title": "现有项目分析",
+      "status": "approved",
+      "updated_at": "2026-04-15T09:02:48Z",
+      "path": "docs/codex_workbench_clean_legacy_ui_mvp/existing-project-analysis.md",
+      "produced_by": "template.existing-project-analysis"
+    },
+    {
+      "artifact_id": "implementation_plan",
+      "title": "书架推进计划",
+      "status": "missing"
+    },
+    {
+      "artifact_id": "spec",
+      "title": "项目 spec",
+      "status": "approved",
+      "updated_at": "2026-04-15T09:05:56Z",
+      "path": "docs/codex_workbench_clean_legacy_ui_mvp/spec.md",
+      "produced_by": "template.spec"
+    },
+    {
+      "artifact_id": "reuse_decision",
+      "title": "复用判断",
+      "status": "approved",
+      "updated_at": "2026-04-15T09:08:20Z",
+      "path": "docs/codex_workbench_clean_legacy_ui_mvp/reuse-decision.md",
+      "produced_by": "template.reuse-decision"
+    },
+    {
+      "artifact_id": "execution_todo",
+      "title": "执行待办",
+      "status": "approved",
+      "updated_at": "2026-04-15T09:11:01Z",
+      "path": "docs/codex_workbench_clean_legacy_ui_mvp/execution-todo.md",
+      "produced_by": "template.execution-todo"
+    },
+    {
+      "artifact_id": "review_report",
+      "title": "review 报告",
+      "status": "done",
+      "updated_at": "2026-04-15T09:23:32Z",
+      "path": "runs/run_codex_workbench_clean_legacy_ui_mvp_20260415165404/artifacts/review-report.md",
+      "produced_by": "dev-shelf-review"
+    },
+    {
+      "artifact_id": "final_summary",
+      "title": "最终总结",
+      "status": "done",
+      "updated_at": "2026-04-15T09:23:37Z",
+      "path": "runs/run_codex_workbench_clean_legacy_ui_mvp_20260415165404/artifacts/final-summary.md",
+      "produced_by": "dev-shelf-final-summary"
+    }
+  ],
+  "human_gates": [
+    {
+      "gate_id": "requirement_confirmation_review_1",
+      "label": "需求确认清单人工确认",
+      "required_for_stage": "confirmed_requirement",
+      "status": "approved",
+      "owner": "developer",
+      "decision_note": "开发者已确认需求确认清单通过。"
+    },
+    {
+      "gate_id": "existing_project_analysis_approval",
+      "label": "现有项目分析人工确认",
+      "required_for_stage": "spec_drafting",
+      "owner": "developer",
+      "status": "approved",
+      "decision_note": "开发者已确认现有项目分析通过。"
+    },
+    {
+      "gate_id": "spec_approval",
+      "label": "spec 人工确认",
+      "required_for_stage": "reuse_decision",
+      "owner": "developer",
+      "status": "approved",
+      "decision_note": "开发者已确认 spec 通过。"
+    },
+    {
+      "gate_id": "reuse_decision_approval",
+      "label": "复用判断人工确认",
+      "required_for_stage": "implementation_planning",
+      "owner": "developer",
+      "status": "approved",
+      "decision_note": "开发者已确认复用判断通过。"
+    },
+    {
+      "gate_id": "execution_todo_approval",
+      "label": "执行待办人工确认",
+      "required_for_stage": "execution",
+      "owner": "developer",
+      "status": "approved",
+      "decision_note": "开发者已确认执行待办通过。"
+    }
+  ],
+  "next_allowed": [],
+  "metrics": {
+    "requirement_rounds": 1,
+    "spec_revisions": 0,
+    "todo_revisions": 0,
+    "reuse_hit_count": 0
+  },
+  "history": [
+    {
+      "from_stage": null,
+      "to_stage": "requirements_drafting",
+      "action": "emit_artifact",
+      "actor": "system",
+      "reason": "初始化运行：需求草稿已导入，进入需求拟定阶段。当前任务分类已确认为 `feature`。",
+      "at": "2026-04-15T08:54:29Z"
+    },
+    {
+      "from_stage": "requirements_drafting",
+      "to_stage": "requirements_drafting",
+      "action": "emit_artifact",
+      "actor": "ai",
+      "reason": "已产出清理旧会话 UI 最小改造的需求确认清单，等待开发者确认。",
+      "at": "2026-04-15T08:55:41Z"
+    },
+    {
+      "from_stage": "requirements_drafting",
+      "to_stage": "requirements_drafting",
+      "action": "block",
+      "actor": "ai",
+      "reason": "请开发者确认这版需求清单是否通过。确认前不进入现有项目分析、spec 或代码实现。",
+      "at": "2026-04-15T08:55:45Z"
+    },
+    {
+      "from_stage": "requirements_drafting",
+      "to_stage": "requirement_confirmation",
+      "action": "enter",
+      "actor": "system",
+      "reason": "需求确认清单已提交人工确认；确认前不进入现有项目分析或 spec。",
+      "at": "2026-04-15T08:55:50Z"
+    },
+    {
+      "from_stage": "requirement_confirmation",
+      "to_stage": "requirement_confirmation",
+      "action": "approve",
+      "actor": "human",
+      "reason": "开发者已确认需求确认清单通过，可以进入现有项目分析。",
+      "at": "2026-04-15T08:58:42Z"
+    },
+    {
+      "from_stage": "requirement_confirmation",
+      "to_stage": "requirement_confirmation",
+      "action": "approve",
+      "actor": "human",
+      "reason": "开发者已确认需求确认清单通过。",
+      "at": "2026-04-15T08:58:48Z"
+    },
+    {
+      "from_stage": "requirement_confirmation",
+      "to_stage": "confirmed_requirement",
+      "action": "enter",
+      "actor": "system",
+      "reason": "需求确认清单已确认，进入已确认需求阶段；因是现有项目改造，下一步必须先产出现有项目分析。",
+      "at": "2026-04-15T08:58:52Z"
+    },
+    {
+      "from_stage": "confirmed_requirement",
+      "to_stage": "confirmed_requirement",
+      "action": "enter",
+      "actor": "system",
+      "reason": "开始执行现有项目分析；分析确认前不进入 spec。",
+      "at": "2026-04-15T08:59:02Z"
+    },
+    {
+      "from_stage": "confirmed_requirement",
+      "to_stage": "confirmed_requirement",
+      "action": "emit_artifact",
+      "actor": "ai",
+      "reason": "已按 template.existing-project-analysis 完成现有项目分析；确认前不允许写 spec 或修改 codex-workbench 代码。",
+      "at": "2026-04-15T09:00:56Z"
+    },
+    {
+      "from_stage": "confirmed_requirement",
+      "to_stage": "confirmed_requirement",
+      "action": "approve",
+      "actor": "human",
+      "reason": "existing_project_analysis_approval 已人工确认通过。",
+      "at": "2026-04-15T09:02:20Z"
+    },
+    {
+      "from_stage": "confirmed_requirement",
+      "to_stage": "confirmed_requirement",
+      "action": "approve",
+      "actor": "human",
+      "reason": "开发者已确认现有项目分析通过，可以进入 spec。",
+      "at": "2026-04-15T09:02:48Z"
+    },
+    {
+      "from_stage": "confirmed_requirement",
+      "to_stage": "confirmed_requirement",
+      "action": "approve",
+      "actor": "human",
+      "reason": "开发者已确认现有项目分析通过。",
+      "at": "2026-04-15T09:02:56Z"
+    },
+    {
+      "from_stage": "confirmed_requirement",
+      "to_stage": "spec_drafting",
+      "action": "enter",
+      "actor": "system",
+      "reason": "现有项目分析已确认，进入 spec 起草阶段。",
+      "at": "2026-04-15T09:03:00Z"
+    },
+    {
+      "from_stage": "spec_drafting",
+      "to_stage": "spec_drafting",
+      "action": "emit_artifact",
+      "actor": "ai",
+      "reason": "已按 template.spec 产出清理旧会话 UI 最小改造 spec，等待开发者确认后才能进入复用判断。",
+      "at": "2026-04-15T09:04:44Z"
+    },
+    {
+      "from_stage": "spec_drafting",
+      "to_stage": "spec_drafting",
+      "action": "approve",
+      "actor": "human",
+      "reason": "开发者已确认 spec 通过，可以进入复用判断。",
+      "at": "2026-04-15T09:05:56Z"
+    },
+    {
+      "from_stage": "spec_drafting",
+      "to_stage": "spec_drafting",
+      "action": "approve",
+      "actor": "human",
+      "reason": "开发者已确认 spec 通过。",
+      "at": "2026-04-15T09:06:00Z"
+    },
+    {
+      "from_stage": "spec_drafting",
+      "to_stage": "reuse_decision",
+      "action": "enter",
+      "actor": "system",
+      "reason": "spec 已确认，进入复用判断阶段。",
+      "at": "2026-04-15T09:06:07Z"
+    },
+    {
+      "from_stage": "reuse_decision",
+      "to_stage": "reuse_decision",
+      "action": "emit_artifact",
+      "actor": "ai",
+      "reason": "已按 template.reuse-decision 完成复用判断，等待开发者确认后才能进入执行待办。",
+      "at": "2026-04-15T09:07:27Z"
+    },
+    {
+      "from_stage": "reuse_decision",
+      "to_stage": "reuse_decision",
+      "action": "approve",
+      "actor": "human",
+      "reason": "开发者已确认复用判断通过，可以进入执行待办。",
+      "at": "2026-04-15T09:08:20Z"
+    },
+    {
+      "from_stage": "reuse_decision",
+      "to_stage": "reuse_decision",
+      "action": "approve",
+      "actor": "human",
+      "reason": "开发者已确认复用判断通过。",
+      "at": "2026-04-15T09:08:25Z"
+    },
+    {
+      "from_stage": "reuse_decision",
+      "to_stage": "implementation_planning",
+      "action": "enter",
+      "actor": "system",
+      "reason": "复用判断已确认，进入执行待办规划阶段。",
+      "at": "2026-04-15T09:08:29Z"
+    },
+    {
+      "from_stage": "implementation_planning",
+      "to_stage": "implementation_planning",
+      "action": "emit_artifact",
+      "actor": "ai",
+      "reason": "已按 template.execution-todo 完成执行待办，等待开发者确认后才能进入代码实现。",
+      "at": "2026-04-15T09:09:34Z"
+    },
+    {
+      "from_stage": "implementation_planning",
+      "to_stage": "implementation_planning",
+      "action": "approve",
+      "actor": "human",
+      "reason": "开发者已确认执行待办通过，可以进入代码实现。",
+      "at": "2026-04-15T09:11:01Z"
+    },
+    {
+      "from_stage": "implementation_planning",
+      "to_stage": "implementation_planning",
+      "action": "approve",
+      "actor": "human",
+      "reason": "开发者已确认执行待办通过。",
+      "at": "2026-04-15T09:11:05Z"
+    },
+    {
+      "from_stage": "implementation_planning",
+      "to_stage": "execution",
+      "action": "enter",
+      "actor": "system",
+      "reason": "执行待办已确认，进入代码实现阶段。",
+      "at": "2026-04-15T09:11:09Z"
+    },
+    {
+      "from_stage": "execution",
+      "to_stage": "review",
+      "action": "enter",
+      "actor": "system",
+      "reason": "代码实现和基础验证完成，进入 review 阶段。",
+      "at": "2026-04-15T09:23:02Z"
+    },
+    {
+      "from_stage": "review",
+      "to_stage": "review",
+      "action": "emit_artifact",
+      "actor": "ai",
+      "reason": "review 检查通过，无阻塞问题。",
+      "at": "2026-04-15T09:23:32Z"
+    },
+    {
+      "from_stage": "review",
+      "to_stage": "review",
+      "action": "emit_artifact",
+      "actor": "ai",
+      "reason": "已完成本轮最小可用改造总结。",
+      "at": "2026-04-15T09:23:37Z"
+    },
+    {
+      "from_stage": "review",
+      "to_stage": "completed",
+      "action": "enter",
+      "actor": "system",
+      "reason": "review 通过并已生成最终总结，本次 run 收尾完成。",
+      "at": "2026-04-15T09:23:44Z"
+    }
+  ],
+  "task_type_reason": "这是在已有 codex-workbench 项目上清理旧 UI 并保留 dev-shelf 工作台能力，属于现有功能的增量改造。"
+}

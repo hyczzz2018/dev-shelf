@@ -1,0 +1,30 @@
+{
+  "packet_version": "1.0",
+  "decision_type": "enter_stage",
+  "ready": true,
+  "run_id": "run_codex_workbench_dev_shelf_workbench_mvp_20260415090000",
+  "current_stage": "implementation_planning",
+  "run_status": "ready_for_next_stage",
+  "target": "stage.execution",
+  "stage": "execution",
+  "router_result": {
+    "run_id": "run_codex_workbench_dev_shelf_workbench_mvp_20260415090000",
+    "current_stage": "implementation_planning",
+    "status": "ready_for_next_stage",
+    "decision_type": "enter_stage",
+    "target": "stage.execution",
+    "reason": "执行待办已完成，可以进入实现阶段。"
+  },
+  "state_event_to_emit": {
+    "schema_version": "1.0",
+    "event_type": "stage_entered",
+    "actor": "system",
+    "stage": "execution",
+    "run_status": "in_progress",
+    "note": "Enter stage `execution`."
+  },
+  "execution_instructions": [
+    "把 `state_event_to_emit` 交给 state updater，写回新的 current_stage。",
+    "进入新 stage 后，重新调用 router 判断下一步。"
+  ]
+}

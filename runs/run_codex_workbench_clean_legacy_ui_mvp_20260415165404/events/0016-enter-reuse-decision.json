@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_enter_reuse-decision_20260415090607",
+  "event_type": "stage_entered",
+  "actor": "system",
+  "at": "2026-04-15T09:06:07Z",
+  "note": "spec 已确认，进入复用判断阶段。",
+  "stage": "reuse_decision",
+  "run_status": "in_progress"
+}

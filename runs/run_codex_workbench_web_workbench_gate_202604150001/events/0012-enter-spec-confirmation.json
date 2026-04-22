@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_enter_spec-confirmation_20260415012457",
+  "event_type": "stage_entered",
+  "actor": "system",
+  "at": "2026-04-15T01:24:57Z",
+  "note": "按 router 返回的 stage.spec_confirmation 进入 spec 确认阶段；spec 已人工确认，继续重新计算下一步。",
+  "stage": "spec_confirmation",
+  "run_status": "in_progress"
+}

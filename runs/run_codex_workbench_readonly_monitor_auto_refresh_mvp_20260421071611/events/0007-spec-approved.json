@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "event_type": "artifact_status_changed",
+  "actor": "human",
+  "artifact_id": "spec",
+  "artifact_status": "approved",
+  "title": "项目 spec",
+  "path": "docs/codex_workbench_readonly_monitor_auto_refresh_mvp/spec.md",
+  "produced_by": "template.spec",
+  "note": "spec 已人工确认通过。"
+}

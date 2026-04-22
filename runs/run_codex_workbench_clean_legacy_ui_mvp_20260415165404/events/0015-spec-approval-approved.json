@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_gate_spec-approval_approved_20260415090600",
+  "event_type": "gate_status_changed",
+  "actor": "human",
+  "at": "2026-04-15T09:06:00Z",
+  "note": "spec 人工确认通过。",
+  "gate_id": "spec_approval",
+  "gate_status": "approved",
+  "label": "spec 人工确认",
+  "required_for_stage": "reuse_decision",
+  "owner": "developer",
+  "decision_note": "开发者已确认 spec 通过。"
+}

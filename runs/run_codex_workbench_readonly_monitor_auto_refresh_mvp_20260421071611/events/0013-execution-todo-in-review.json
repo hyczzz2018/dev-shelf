@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "event_type": "artifact_status_changed",
+  "actor": "ai",
+  "artifact_id": "execution_todo",
+  "artifact_status": "in_review",
+  "title": "执行待办",
+  "path": "docs/codex_workbench_readonly_monitor_auto_refresh_mvp/execution-todo.md",
+  "produced_by": "template.execution-todo",
+  "note": "已产出 codex-workbench 只读监控台与自动刷新最小改造的执行待办，等待人工确认。"
+}

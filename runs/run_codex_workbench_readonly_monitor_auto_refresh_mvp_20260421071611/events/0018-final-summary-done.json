@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "event_type": "artifact_status_changed",
+  "actor": "ai",
+  "artifact_id": "final_summary",
+  "artifact_status": "done",
+  "title": "最终总结",
+  "path": "runs/run_codex_workbench_readonly_monitor_auto_refresh_mvp_20260421071611/artifacts/final-summary.md",
+  "produced_by": "stage.review",
+  "note": "最终总结已生成。"
+}

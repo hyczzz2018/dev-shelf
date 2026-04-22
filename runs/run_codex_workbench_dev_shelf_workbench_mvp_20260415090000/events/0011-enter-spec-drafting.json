@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_enter_spec-drafting_20260415023516",
+  "event_type": "stage_entered",
+  "actor": "system",
+  "at": "2026-04-15T02:35:16Z",
+  "note": "按 router 指向进入 spec 起草阶段。",
+  "stage": "spec_drafting",
+  "run_status": "in_progress",
+  "next_allowed": [
+    "reuse_decision"
+  ]
+}

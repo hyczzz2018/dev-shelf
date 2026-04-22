@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_enter_review_20260415014339",
+  "event_type": "stage_entered",
+  "actor": "system",
+  "at": "2026-04-15T01:43:39Z",
+  "note": "codex-workbench 最小 gate 确认能力已按 execution_todo 实现，并通过编译检查、全量 pytest 和前端 JS 语法检查；按 router 进入 review。",
+  "stage": "review",
+  "run_status": "in_progress"
+}

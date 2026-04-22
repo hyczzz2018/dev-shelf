@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_artifact_implementation-plan_done_20260415011941",
+  "event_type": "artifact_status_changed",
+  "actor": "ai",
+  "at": "2026-04-15T01:19:41Z",
+  "note": "已按 router 指向产出书架推进计划；后续应进入 reuse_decision，且仍不允许修改 codex-workbench 代码。",
+  "artifact_id": "implementation_plan",
+  "artifact_status": "done",
+  "title": "书架推进计划",
+  "path": "docs/codex_workbench_web_workbench_gate/implementation-plan.md",
+  "produced_by": "playbook.new-project-from-confirmed-requirement"
+}

@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "event_type": "artifact_status_changed",
+  "actor": "ai",
+  "artifact_id": "review_report",
+  "artifact_status": "done",
+  "title": "复查报告",
+  "path": "runs/run_codex_workbench_readonly_monitor_auto_refresh_mvp_20260421071611/artifacts/review-report.md",
+  "produced_by": "stage.review",
+  "note": "复查报告已生成，未发现阻塞问题。"
+}

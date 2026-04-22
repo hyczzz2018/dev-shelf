@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_enter_execution_20260413074420",
+  "event_type": "stage_entered",
+  "actor": "system",
+  "at": "2026-04-13T07:44:20Z",
+  "note": "按 execution packet 进入执行阶段，开始实现 run 一致性校验能力。",
+  "stage": "execution",
+  "run_status": "in_progress"
+}

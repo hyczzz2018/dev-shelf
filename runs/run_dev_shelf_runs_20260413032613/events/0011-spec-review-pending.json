@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_dev_shelf_runs_spec_review_pending",
+  "event_type": "gate_status_changed",
+  "actor": "system",
+  "gate_id": "spec_review_round_1",
+  "gate_status": "pending",
+  "label": "第一轮 spec 人工确认",
+  "required_for_stage": "reuse_decision",
+  "owner": "developer",
+  "decision_note": "spec 初稿已生成，等待开发者确认后再进入复用判断。"
+}

@@ -1,0 +1,24 @@
+{
+  "packet_version": "1.0",
+  "decision_type": "no_route",
+  "ready": false,
+  "run_id": "run_codex_workbench_clean_legacy_ui_mvp_20260415165404",
+  "current_stage": "completed",
+  "run_status": "completed",
+  "target": null,
+  "reason": "当前没有找到可运行的 manifest，也无法推断下一阶段。",
+  "blocking_items": [],
+  "router_result": {
+    "run_id": "run_codex_workbench_clean_legacy_ui_mvp_20260415165404",
+    "current_stage": "completed",
+    "status": "completed",
+    "decision_type": "no_route",
+    "target": null,
+    "reason": "当前没有找到可运行的 manifest，也无法推断下一阶段。"
+  },
+  "execution_instructions": [
+    "不要继续推进执行节点。",
+    "先解决 blocking_items 或补齐缺失状态。",
+    "问题解决后，生成对应 state event 并重新调用 router。"
+  ]
+}

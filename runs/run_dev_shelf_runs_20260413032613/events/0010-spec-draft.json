@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_dev_shelf_runs_spec_draft",
+  "event_type": "artifact_status_changed",
+  "actor": "ai",
+  "artifact_id": "spec",
+  "artifact_status": "draft",
+  "title": "项目 spec",
+  "path": "/home/hyc/projects/dev-shelf/docs/dev_shelf_runs/spec.md",
+  "produced_by": "template.spec",
+  "note": "已生成 spec 初稿，等待人工确认。"
+}

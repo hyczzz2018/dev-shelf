@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_artifact_review-report_done_20260413074631",
+  "event_type": "artifact_status_changed",
+  "actor": "ai",
+  "at": "2026-04-13T07:46:31Z",
+  "note": "已完成 run 一致性校验，目标 run 当前自洽。",
+  "artifact_id": "review_report",
+  "artifact_status": "done",
+  "title": "run 一致性校验报告",
+  "path": "/home/hyc/projects/dev-shelf/runs/run_dev_shelf_runs_20260413032613/artifacts/validate-run-report.md",
+  "produced_by": "dev-shelf-validate-run"
+}

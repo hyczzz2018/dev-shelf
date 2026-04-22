@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "id": "template.requirements-drafting",
+  "kind": "template",
+  "name": "需求拟定模板",
+  "version": "0.1.0",
+  "status": "active",
+  "purpose": "把原始想法整理成可继续讨论的需求草稿。",
+  "summary": "这个模板只负责把需求说清楚，不负责设计实现或拆执行待办。",
+  "trigger": {
+    "task_types": [
+      "new-project",
+      "feature",
+      "automation",
+      "analysis",
+      "structured-llm-app",
+      "general"
+    ],
+    "current_stages": [
+      "idea",
+      "requirements_drafting"
+    ],
+    "signals": [
+      "只有原始想法或需求草稿",
+      "用户目标、范围、流程还需要收敛",
+      "还不能直接进入 spec"
+    ],
+    "not_for": [
+      "需求确认清单已经通过时",
+      "已经进入实现期时"
+    ]
+  },
+  "inputs": [
+    {
+      "artifact_id": "requirement_draft",
+      "title": "需求草稿",
+      "required": false,
+      "format": "markdown",
+      "description": "开发者或 AI 初步整理出的需求描述。",
+      "source": "mixed",
+      "stage": "requirements_drafting",
+      "path_hint": "templates/requirements-drafting-template-zh.md"
+    }
+  ],
+  "outputs": [
+    {
+      "artifact_id": "requirement_draft",
+      "title": "需求拟定结果",
+      "required": true,
+      "format": "markdown",
+      "description": "整理后的需求草稿，至少包含背景、目标用户、用户问题、范围、主流程和待确认项。",
+      "source": "mixed",
+      "stage": "requirements_drafting",
+      "path_hint": "templates/requirements-drafting-template-zh.md"
+    }
+  ],
+  "entry_conditions": [],
+  "exit_conditions": [
+    {
+      "field": "artifacts.requirement_draft.status",
+      "operator": "in",
+      "value": [
+        "draft",
+        "in_review",
+        "approved",
+        "done"
+      ],
+      "reason": "需求拟定阶段至少要产出一份需求草稿。"
+    }
+  ],
+  "human_gate": {
+    "required": false,
+    "label": "requirement_draft_review_optional",
+    "before_exit": false,
+    "owners": [
+      "developer"
+    ]
+  },
+  "rollback_to": {
+    "stage_id": "requirements_drafting",
+    "when": [
+      "需求目标无法被准确复述",
+      "本期范围仍然持续发散",
+      "主流程还说不顺"
+    ]
+  },
+  "references": [
+    "templates/requirements-drafting-template-zh.md",
+    "playbooks/from-idea-to-confirmed-requirement-zh.md"
+  ],
+  "recommended_next": [
+    "template.requirement-confirmation-checklist",
+    "stage.requirement_confirmation"
+  ]
+}
