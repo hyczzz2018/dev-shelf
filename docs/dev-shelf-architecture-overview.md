@@ -158,11 +158,25 @@ event 是状态变更的原因和证据。
 它告诉 agent：
 
 - 当前要执行哪个 manifest 或 stage
+- 本轮默认必须读取哪些上下文
+- 哪些上下文只能按需读取
+- 哪些历史材料只用于审计或默认禁止读取
 - 需要先读哪些 reference
 - 依赖哪些已有输入
 - 这轮要产出什么 artifact
 - 完成后应该生成什么 event
 - 是否需要停下来等人工确认
+
+当前 packet 会携带 `context_policy` 和 `context_inputs`。默认规则是只读取 `context_inputs.required`；`optional` 必须说明原因后按需读取；`events/` 只用于 audit/debug/rollback/复盘；旧 packets 和未列入本轮上下文的历史 docs/runs 文件默认不读。
+
+进入或处于 `execution` 阶段时，`execution_todo` 是执行主合同。若 `execution_todo_json` companion 可用，packet 会优先把它放入 Required Context；若 companion 缺失，则回退读取已人工确认的 Markdown `execution_todo`。需求确认、现有项目分析、spec、复用判断和 Markdown 待办默认不全文读，只在需要核对边界或排查冲突时作为 optional 读取。
+
+run 内 packet 现在分成两个阅读层次：
+
+- packet `.json`：完整结构化 contract，用于审计、调试和工具消费。
+- packet `.md`：给 agent 的紧凑执行视图，只保留执行必要上下文和硬规则。
+
+人类主要评审的仍是 `docs/<project_slug>/` 下的 artifact 文档，而不是 packet markdown。
 
 记住一句：
 
@@ -183,6 +197,7 @@ run-state 说明现在在哪，execution packet 说明下一步怎么做。
 - `spec`
 - `reuse_decision`
 - `execution_todo`
+- `execution_todo_json`
 - `review_report`
 - `final_summary`
 
@@ -269,8 +284,8 @@ confirmed_requirement
 | `dev_shelf_start_project.py` | 从对话 intake 创建需求草稿、run-state 和首个 packet |
 | `dev_shelf_init_run.py` | 从需求草稿或确认清单初始化 run-state |
 | `dev_shelf_router.py` | 根据 run-state 和 manifest 判断下一步 |
-| `dev_shelf_manifest_executor.py` | 把 route 结果变成 execution packet |
-| `dev_shelf_runner.py` | 串起应用 event、路由和生成 packet 的一轮控制循环 |
+| `dev_shelf_manifest_executor.py` | 把 route 结果变成带 context policy 的 execution packet |
+| `dev_shelf_runner.py` | 串起应用 event、路由、自动阶段推进和生成 packet 的一轮控制循环 |
 | `dev_shelf_state_updater.py` | 把结构化 event 写回 run-state |
 | `dev_shelf_emit_event.py` | 生成 event，避免手写 JSON，并可选直接应用到 run-state |
 | `dev_shelf_run_files.py` | 管理 event 和 packet 的递增编号与落盘 |
@@ -281,12 +296,15 @@ confirmed_requirement
 ```text
 dev_shelf_runner.py
   -> dev_shelf_router.py
+  -> 自动应用安全的 stage_entered 系统事件
   -> dev_shelf_manifest_executor.py
 
 dev_shelf_emit_event.py
   -> dev_shelf_state_updater.py
   -> dev_shelf_run_files.py
 ```
+
+runner 会自动吞掉不需要 agent 参与的中间 `enter_stage`，例如进入 `implementation_planning` 后继续生成执行待办 packet。`stage.execution`、`stage.review`、`stage.completed` 不会被自动吞掉，避免跳过代码实现、验收或收尾。
 
 ## 8. 当前 completed 样例 run
 
@@ -444,6 +462,8 @@ requires_existing_project_analysis = true
 | `execution_todo` | `execution` 和代码实现 |
 
 当这些 artifact 的状态是 `draft` 或 `in_review` 时，`state_updater` 会创建 pending human gate，`router` 应返回 `wait_for_human`。只有 artifact 状态变成 `approved` 或 `done` 后，后续阶段才允许继续。
+
+`execution_todo_json` 是 `execution_todo` 的机器可读 companion，不新增人工确认门禁；它应跟随已确认的 Markdown 待办生成，用于降低 execution 阶段的上下文读取成本。
 
 ## 10. 当前边界
 

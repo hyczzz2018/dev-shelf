@@ -85,6 +85,9 @@
       "type": "boolean",
       "default": false
     },
+    "workspace": {
+      "$ref": "#/$defs/workspaceState"
+    },
     "mode": {
       "type": "string",
       "enum": [
@@ -188,6 +191,70 @@
     }
   },
   "$defs": {
+    "workspaceState": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "new_project",
+            "existing_project",
+            "unknown"
+          ]
+        },
+        "root_path": {
+          "type": "string"
+        },
+        "project_path": {
+          "type": "string"
+        },
+        "existing_project_path": {
+          "type": "string"
+        },
+        "allow_create_project_dir": {
+          "type": "boolean",
+          "default": false
+        },
+        "allowed_read_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "allowed_write_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "confirmation_status": {
+          "type": "string",
+          "enum": [
+            "unconfirmed",
+            "confirmed",
+            "rejected"
+          ],
+          "default": "unconfirmed"
+        },
+        "confirmed_by": {
+          "type": "string",
+          "enum": [
+            "human",
+            "system"
+          ]
+        },
+        "confirmed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
     "stageId": {
       "type": "string",
       "enum": [
@@ -343,6 +410,13 @@
         "produced_by": {
           "type": "string",
           "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$"
+        },
+        "revision_feedback_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
         },
         "updated_at": {
           "type": "string",

@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "project_name": "dev-shelf workspace contract 最小改造",
+  "project_slug": "dev_shelf_workspace_contract",
+  "request_summary": "为 dev-shelf 增加最小 workspace contract，让 project-intake 和 run-state 能结构化记录项目工作目录、允许读写范围和代码写入门禁，避免 workspace 未确认或 execution_todo 未确认时进入真实项目读写阶段。",
+  "requirement_draft": "用户希望用 dev-shelf 启动一个 dev-shelf 自身改造任务，项目代号为 dev-shelf-workspace-contract。昨天发现 dev-shelf 当前没有工作空间约束：新建项目时没有明确要在哪个目录下创建项目文件夹，已有项目改造时也没有把项目路径、允许读写范围、代码写入门禁结构化记录下来。本轮目标是增加最小 workspace contract：project-intake 能表达 workspace；run-state 能记录 workspace；新项目能明确 root_path、project_path、是否允许创建项目目录；已有项目能明确 existing project path；能记录 allowed_read_paths 和 allowed_write_paths；workspace 未确认时，不允许进入会读写真实项目的阶段；execution_todo 未人工确认前，即使 workspace 已确认，也不允许修改项目代码；后续 Agent Gateway / pi agent 可以直接使用 workspace.project_path 作为 cwd，并用 allowed_write_paths 做权限约束。本轮只生成需求草稿和需求确认清单，不直接写实现代码。",
+  "task_type": "feature",
+  "suggested_task_type": "feature",
+  "task_type_status": "confirmed",
+  "task_type_reason": "这是在已有 dev-shelf 项目中补齐流程状态和门禁能力，属于现有项目上的功能改造。",
+  "project_context": "existing_project",
+  "requires_existing_project_analysis": true,
+  "mode": "strict",
+  "constraints": [
+    "本轮只生成需求草稿和需求确认清单，不进入 spec、execution_todo 或代码实现。",
+    "改造对象是已有项目 /home/hyc/projects/dev-shelf。",
+    "workspace contract 必须同时覆盖新项目创建和已有项目改造。",
+    "workspace 未确认时，不允许进入会读写真实项目的阶段。",
+    "execution_todo 未人工确认前，即使 workspace 已确认，也不允许修改项目代码。",
+    "后续 Agent Gateway / pi agent 应能直接读取 workspace.project_path 作为 cwd，并用 allowed_write_paths 做写入权限约束。"
+  ],
+  "notes": [
+    "当前 project-intake schema 还没有 workspace 字段，本次需求要补齐该表达能力。",
+    "当前 run-state schema 还没有 workspace 字段，本次需求要补齐该记录能力。",
+    "由于这是 dev-shelf 自身的现有项目改造，需求确认后必须先完成 existing_project_analysis 并人工确认，再进入 spec。"
+  ]
+}

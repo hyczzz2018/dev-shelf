@@ -14,6 +14,18 @@
 
 ## 当前收录
 
+### `dev-shelf-project`
+
+适用于：
+
+- 修改 dev-shelf 自身的 workflow、manifest、packet、event、run-state、template 或测试
+- 需要快速了解仓库目录、核心流程、常用命令和长期禁区
+
+不适用于：
+
+- 替代当前任务的 spec / execution_todo / execution packet
+- 记录某次任务的临时决策或人工确认结果
+
 ### `structured-llm-app`
 
 适用于：

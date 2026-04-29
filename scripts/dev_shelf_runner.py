@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +16,17 @@ import dev_shelf_state_updater as updater
 
 class RunnerError(ValueError):
     pass
+
+
+AUTO_ENTER_STAGE_STOP_STAGES = {"execution", "review", "completed"}
+MAX_AUTO_STAGE_ADVANCES = 8
+
+
+@dataclass
+class CycleOutcome:
+    result: dict[str, Any]
+    run_state: dict[str, Any]
+    auto_events: list[dict[str, Any]]
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -49,35 +61,116 @@ def apply_events(run_state: dict[str, Any], event_paths: list[str]) -> tuple[dic
     return state, applied_events
 
 
+def target_for_packet(route: dict[str, Any]) -> str | None:
+    target = route.get("target")
+    if isinstance(target, list):
+        return None
+    return target
+
+
+def build_packet_for_route(
+    run_state: dict[str, Any],
+    route: dict[str, Any],
+    manifests: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    return executor.build_packet(run_state, target_for_packet(route), route, manifests)
+
+
+def stage_from_route(route: dict[str, Any]) -> str | None:
+    target = route.get("target")
+    if not isinstance(target, str) or not target.startswith("stage."):
+        return None
+    return target.removeprefix("stage.")
+
+
+def should_auto_enter_stage(route: dict[str, Any]) -> bool:
+    if route.get("decision_type") != "enter_stage":
+        return False
+    stage = stage_from_route(route)
+    return bool(stage and stage not in AUTO_ENTER_STAGE_STOP_STAGES)
+
+
+def event_summary(event: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "event_type": event.get("event_type"),
+        "actor": event.get("actor"),
+        "stage": event.get("stage"),
+        "run_status": event.get("run_status"),
+        "note": event.get("note"),
+    }
+
+
+def build_cycle(
+    run_state: dict[str, Any],
+    manifests_dir: Path,
+    *,
+    applied_events: list[dict[str, Any]],
+) -> CycleOutcome:
+    manifest_list = router.load_manifests(manifests_dir)
+    manifest_index = {
+        manifest["id"]: manifest
+        for manifest in manifest_list
+        if isinstance(manifest, dict) and manifest.get("id")
+    }
+    state = run_state
+    auto_events: list[dict[str, Any]] = []
+    auto_event_summaries: list[dict[str, Any]] = []
+
+    for _ in range(MAX_AUTO_STAGE_ADVANCES):
+        route = router.route_run_state(state, manifest_list)
+        packet = build_packet_for_route(state, route, manifest_index)
+        if not should_auto_enter_stage(route):
+            return CycleOutcome(
+                result={
+                    "cycle_version": "1.0",
+                    "run_id": state.get("run_id"),
+                    "applied_events": applied_events,
+                    "auto_applied_events": auto_event_summaries,
+                    "state_summary": {
+                        "current_stage": state.get("current_stage"),
+                        "status": state.get("status"),
+                        "history_len": len(state.get("history", [])),
+                    },
+                    "route": route,
+                    "execution_packet": packet,
+                },
+                run_state=state,
+                auto_events=auto_events,
+            )
+
+        event = packet.get("state_event_to_emit")
+        if not isinstance(event, dict):
+            raise RunnerError("enter_stage packet is missing state_event_to_emit")
+        auto_events.append(event)
+        auto_event_summaries.append(event_summary(event))
+        state = updater.apply_event(state, event)
+
+    raise RunnerError("too many automatic stage transitions; possible routing loop")
+
+
 def build_cycle_result(
     run_state: dict[str, Any],
     manifests_dir: Path,
     *,
     applied_events: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    manifest_list = router.load_manifests(manifests_dir)
-    manifest_index = executor.load_manifest_index(manifests_dir)
-    route = router.route_run_state(run_state, manifest_list)
+    outcome = build_cycle(
+        run_state,
+        manifests_dir,
+        applied_events=applied_events,
+    )
+    return outcome.result
 
-    target = route.get("target")
-    if isinstance(target, list):
-        target_for_packet = None
-    else:
-        target_for_packet = target
 
-    packet = executor.build_packet(run_state, target_for_packet, route, manifest_index)
-    return {
-        "cycle_version": "1.0",
-        "run_id": run_state.get("run_id"),
-        "applied_events": applied_events,
-        "state_summary": {
-            "current_stage": run_state.get("current_stage"),
-            "status": run_state.get("status"),
-            "history_len": len(run_state.get("history", [])),
-        },
-        "route": route,
-        "execution_packet": packet,
-    }
+def persist_auto_events(run_state_path: Path, outcome: CycleOutcome) -> None:
+    if not outcome.auto_events:
+        return
+    run_dir = run_files.resolve_run_dir(run_state_path)
+    if run_dir is None:
+        raise RunnerError("automatic stage transitions can only be persisted for runs/<run_id>/run-state.json")
+    for event in outcome.auto_events:
+        run_files.write_event(run_dir, event, pretty=True)
+    run_state_path.write_text(dump_json(outcome.run_state, True) + "\n", encoding="utf-8")
 
 
 def parse_args() -> argparse.Namespace:
@@ -145,17 +238,18 @@ def main() -> int:
     try:
         initial_state = load_json(run_state_path)
         updated_state, applied_events = apply_events(initial_state, args.event)
-        result = build_cycle_result(
+        outcome = build_cycle(
             updated_state,
             manifests_dir,
             applied_events=applied_events,
         )
+        result = outcome.result
     except (json.JSONDecodeError, updater.StateUpdateError, executor.ManifestExecutorError, RunnerError) as exc:
         print(f"runner failed: {exc}", file=sys.stderr)
         return 1
 
     if args.output_state:
-        Path(args.output_state).write_text(dump_json(updated_state, True) + "\n", encoding="utf-8")
+        Path(args.output_state).write_text(dump_json(outcome.run_state, True) + "\n", encoding="utf-8")
 
     if args.output_packet:
         packet = result["execution_packet"]
@@ -168,6 +262,7 @@ def main() -> int:
         run_dir = run_files.resolve_run_dir(run_state_path)
         if run_dir is None:
             raise AssertionError("run_dir must exist after validation")
+        persist_auto_events(run_state_path, outcome)
         run_files.write_packet_pair(
             run_dir,
             result["execution_packet"],

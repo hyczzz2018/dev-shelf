@@ -12,6 +12,7 @@ import dev_shelf_init_run as init_run
 import dev_shelf_runner as runner
 import dev_shelf_manifest_executor as executor
 import dev_shelf_run_files as run_files
+import dev_shelf_workspace as workspace_contract
 
 
 class StartProjectError(ValueError):
@@ -96,6 +97,10 @@ def resolve_intake_project_context(intake: dict[str, Any]) -> dict[str, Any]:
 def render_requirement_draft(intake: dict[str, Any]) -> str:
     task_type_context = resolve_intake_task_type(intake)
     project_context = resolve_intake_project_context(intake)
+    workspace = workspace_contract.normalize_workspace(
+        intake.get("workspace"),
+        project_context["project_context"],
+    )
     lines = [
         f"# 需求草稿：{intake['project_name']}",
         "",
@@ -134,6 +139,24 @@ def render_requirement_draft(intake: dict[str, Any]) -> str:
     if project_context["requires_existing_project_analysis"]:
         lines.append("- 说明：进入 spec 前必须先产出 `existing_project_analysis`。")
     lines.append("")
+
+    if workspace is not None:
+        lines.extend(["## Workspace", ""])
+        lines.append(f"- 类型：{workspace.get('kind')}")
+        if workspace.get("root_path"):
+            lines.append(f"- root_path：`{workspace['root_path']}`")
+        if workspace.get("project_path"):
+            lines.append(f"- project_path：`{workspace['project_path']}`")
+        if workspace.get("existing_project_path"):
+            lines.append(f"- existing_project_path：`{workspace['existing_project_path']}`")
+        lines.append(
+            "- 是否允许创建项目目录："
+            + ("是" if workspace.get("allow_create_project_dir") else "否")
+        )
+        lines.append(f"- allowed_read_paths：{', '.join(workspace.get('allowed_read_paths') or []) or '未设置'}")
+        lines.append(f"- allowed_write_paths：{', '.join(workspace.get('allowed_write_paths') or []) or '未设置'}")
+        lines.append(f"- 确认状态：{workspace.get('confirmation_status', 'unconfirmed')}")
+        lines.append("")
 
     notes = intake.get("notes") or []
     if notes:
@@ -198,6 +221,30 @@ def write_run_readme(
     (run_dir / "README.md").write_text(content, encoding="utf-8")
 
 
+def existing_project_conflict(root: Path, project_slug: str, project_name: str) -> str | None:
+    docs_dir = root / "docs" / project_slug
+    if docs_dir.exists():
+        return f"项目 slug `{project_slug}` 已存在文档目录：{docs_dir}"
+
+    runs_dir = root / "runs"
+    if not runs_dir.is_dir():
+        return None
+
+    normalized_name = project_name.strip().lower()
+    for run_state_path in sorted(runs_dir.glob("*/run-state.json")):
+        try:
+            state = load_json(run_state_path)
+        except (OSError, json.JSONDecodeError):
+            continue
+        existing_name = state.get("project_name")
+        if not isinstance(existing_name, str):
+            continue
+        if existing_name.strip().lower() == normalized_name or init_run.slugify(existing_name) == project_slug:
+            run_id = state.get("run_id") or run_state_path.parent.name
+            return f"项目名或 slug 已被 run `{run_id}` 使用。"
+    return None
+
+
 def build_init_args(
     intake: dict[str, Any],
     *,
@@ -218,6 +265,7 @@ def build_init_args(
         task_type_description=task_type_context["task_type_description"],
         project_context=project_context["project_context"],
         requires_existing_project_analysis=project_context["requires_existing_project_analysis"],
+        workspace=intake.get("workspace"),
         mode=intake.get("mode") or "standard",
         run_id=run_id,
         requirement_confirmed=False,
@@ -233,6 +281,11 @@ def start_project(intake: dict[str, Any], root: Path, run_id: str | None) -> dic
 
     project_slug = intake["project_slug"]
     docs_dir = root / "docs" / project_slug
+    conflict = existing_project_conflict(root, project_slug, intake["project_name"])
+    if conflict:
+        raise StartProjectError(
+            f"{conflict} 为避免不同 run 复用同一 docs/<project_slug>/ 目录，请换一个项目名。"
+        )
     docs_dir.mkdir(parents=True, exist_ok=True)
     requirement_draft_path = docs_dir / "requirement-draft.md"
     requirement_draft_path.write_text(render_requirement_draft(intake), encoding="utf-8")
@@ -341,7 +394,7 @@ def main() -> int:
 
     try:
         result = start_project(load_json(intake_path), root, args.run_id)
-    except (json.JSONDecodeError, StartProjectError, ValueError) as exc:
+    except (json.JSONDecodeError, StartProjectError, ValueError, workspace_contract.WorkspaceError) as exc:
         print(f"start project failed: {exc}", file=sys.stderr)
         return 1
 

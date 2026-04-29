@@ -9,6 +9,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+import dev_shelf_workspace as workspace_contract
+
 
 TASK_TYPES = {
     "new-project",
@@ -173,7 +175,37 @@ def build_task_type_items(
     return confirmed_items, unresolved_items
 
 
-def infer_requirement_artifacts(args: argparse.Namespace, now: str) -> tuple[list[dict[str, Any]], str, str, list[dict[str, Any]], list[str], list[dict[str, Any]]]:
+def add_initial_workspace_gate(state: dict[str, Any], workspace: dict[str, Any]) -> None:
+    status = workspace.get("confirmation_status") or "unconfirmed"
+    if status == "unconfirmed":
+        state.setdefault("human_gates", []).append(
+            workspace_contract.workspace_gate(
+                required_for_stage="confirmed_requirement",
+                note="workspace 未确认，不能读取或写入真实项目。",
+            )
+        )
+        state["status"] = "awaiting_human"
+        return
+
+    gate_status = "approved" if status == "confirmed" else "rejected"
+    note = "workspace 已确认。" if status == "confirmed" else "workspace 已被退回。"
+    state.setdefault("human_gates", []).append(
+        workspace_contract.workspace_gate(
+            required_for_stage="confirmed_requirement",
+            status=gate_status,
+            note=note,
+        )
+    )
+    if status == "rejected":
+        state["status"] = "blocked"
+
+
+def infer_requirement_artifacts(
+    args: argparse.Namespace,
+    now: str,
+    *,
+    include_implementation_plan: bool,
+) -> tuple[list[dict[str, Any]], str, str, list[dict[str, Any]], list[str], list[dict[str, Any]]]:
     artifacts: list[dict[str, Any]] = []
     human_gates: list[dict[str, Any]] = []
     confirmed_items: list[dict[str, Any]] = []
@@ -235,13 +267,16 @@ def infer_requirement_artifacts(args: argparse.Namespace, now: str) -> tuple[lis
             }
         )
 
-    artifacts.extend(
-        [
+    if include_implementation_plan:
+        artifacts.append(
             {
                 "artifact_id": "implementation_plan",
                 "title": "书架推进计划",
                 "status": "missing",
-            },
+            }
+        )
+    artifacts.extend(
+        [
             {
                 "artifact_id": "spec",
                 "title": "项目 spec",
@@ -255,6 +290,11 @@ def infer_requirement_artifacts(args: argparse.Namespace, now: str) -> tuple[lis
             {
                 "artifact_id": "execution_todo",
                 "title": "执行待办",
+                "status": "missing",
+            },
+            {
+                "artifact_id": "execution_todo_json",
+                "title": "执行待办 JSON companion",
                 "status": "missing",
             },
         ]
@@ -303,9 +343,21 @@ def build_run_state(args: argparse.Namespace) -> dict[str, Any]:
     project_context, requires_existing_project_analysis = resolve_project_context(args)
     args.project_context = project_context
     args.requires_existing_project_analysis = requires_existing_project_analysis
+    workspace = workspace_contract.normalize_workspace(
+        getattr(args, "workspace", None),
+        project_context,
+    )
     now = utc_now()
     run_id = args.run_id or f"run_{slugify(args.project_name)}_{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
-    artifacts, current_stage, status, human_gates, next_allowed, confirmed_items = infer_requirement_artifacts(args, now)
+    selected_units = default_selected_units(
+        effective_task_type,
+        requires_existing_project_analysis=requires_existing_project_analysis,
+    )
+    artifacts, current_stage, status, human_gates, next_allowed, confirmed_items = infer_requirement_artifacts(
+        args,
+        now,
+        include_implementation_plan="playbook.new-project-from-confirmed-requirement" in selected_units,
+    )
     task_type_items, unresolved_items = build_task_type_items(
         effective_task_type=effective_task_type,
         suggested_task_type=suggested_task_type,
@@ -343,10 +395,7 @@ def build_run_state(args: argparse.Namespace) -> dict[str, Any]:
         "mode": args.mode,
         "current_stage": current_stage,
         "status": status,
-        "selected_units": default_selected_units(
-            effective_task_type,
-            requires_existing_project_analysis=requires_existing_project_analysis,
-        ),
+        "selected_units": selected_units,
         "confirmed_items": confirmed_items,
         "unresolved_items": unresolved_items,
         "reuse_candidates": [],
@@ -370,6 +419,9 @@ def build_run_state(args: argparse.Namespace) -> dict[str, Any]:
             }
         ],
     }
+    if workspace is not None:
+        state["workspace"] = workspace
+        add_initial_workspace_gate(state, workspace)
     if task_type_reason is not None:
         state["task_type_reason"] = task_type_reason
     return state
@@ -434,6 +486,10 @@ def parse_args() -> argparse.Namespace:
         help="Require an existing_project_analysis artifact before spec/reuse planning.",
     )
     parser.add_argument(
+        "--workspace-json",
+        help="Optional path to a workspace JSON object to store in the initial run state.",
+    )
+    parser.add_argument(
         "--mode",
         default="standard",
         choices=sorted(MODES),
@@ -465,10 +521,19 @@ def main() -> int:
     if args.run_id and not args.run_id.startswith("run_"):
         print("run id must start with run_", file=sys.stderr)
         return 1
+    if args.workspace_json:
+        try:
+            with Path(args.workspace_json).open("r", encoding="utf-8") as fh:
+                args.workspace = json.load(fh)
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"failed to load workspace json: {exc}", file=sys.stderr)
+            return 1
+    else:
+        args.workspace = None
 
     try:
         run_state = build_run_state(args)
-    except ValueError as exc:
+    except (ValueError, workspace_contract.WorkspaceError) as exc:
         print(f"init run failed: {exc}", file=sys.stderr)
         return 1
 

@@ -14,12 +14,17 @@
 
 | 产物 | 未确认前禁止进入 |
 | --- | --- |
+| `workspace_approval` | 会读取或写入真实项目的阶段 |
 | `existing_project_analysis` | `spec_drafting` |
 | `spec` | `reuse_decision` 和后续阶段 |
 | `reuse_decision` | `implementation_planning` 和后续阶段 |
 | `execution_todo` | `execution`、代码修改和后续阶段 |
 
 如果产物状态是 `draft` 或 `in_review`，router 必须返回 `wait_for_human`。如果产物状态不是 `approved` 或 `done`，router 不允许进入受保护阶段。
+
+`execution_todo_json` 是 `execution_todo` 的机器可读 companion，不新增人工确认门禁；它必须跟随已确认的 Markdown 待办，不得反过来覆盖人工确认结果。
+
+workspace 是独立门禁，不是普通 artifact。它记录在 `run-state.workspace` 中，至少包含 `project_path`、`allowed_read_paths`、`allowed_write_paths` 和 `confirmation_status`。workspace 未确认时不能读取或写入真实项目；workspace 已确认也不代表可以写代码，进入代码实现仍必须等待 `execution_todo` 人工确认。
 
 ## 事件约定
 
@@ -55,6 +60,19 @@ artifact 人工确认优先使用 `artifact_status_changed`，不要直接手写
 - 备用：没有对应 artifact 的独立 gate，才使用 `gate_status_changed`
 
 `state_updater` 会根据 artifact 的 approved / done 状态同步 gate 为 approved。
+
+workspace 确认使用独立事件：
+
+```json
+{
+  "schema_version": "1.0",
+  "event_type": "workspace_status_changed",
+  "actor": "human",
+  "workspace_status": "confirmed"
+}
+```
+
+AI actor 不允许确认 workspace。
 
 确认事件写回 `run-state.json` 后，必须重新调用 router。`wait_for_human` 返回中的候选项只能用于调试，不能作为下一步直接执行目标。
 

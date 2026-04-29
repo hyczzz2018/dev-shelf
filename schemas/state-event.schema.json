@@ -24,7 +24,8 @@
         "gate_status_changed",
         "stage_entered",
         "rollback_requested",
-        "task_type_classified"
+        "task_type_classified",
+        "workspace_status_changed"
       ]
     },
     "actor": {
@@ -66,6 +67,9 @@
     "produced_by": {
       "type": "string",
       "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$"
+    },
+    "feedback_path": {
+      "type": "string"
     },
     "gate_id": {
       "type": "string",
@@ -185,6 +189,17 @@
     },
     "requires_existing_project_analysis": {
       "type": "boolean"
+    },
+    "workspace_status": {
+      "type": "string",
+      "enum": [
+        "unconfirmed",
+        "confirmed",
+        "rejected"
+      ]
+    },
+    "workspace": {
+      "$ref": "#/$defs/workspace"
     }
   },
   "allOf": [
@@ -272,6 +287,20 @@
           "reason"
         ]
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "workspace_status_changed"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "workspace_status"
+        ]
+      }
     }
   ],
   "$defs": {
@@ -293,6 +322,69 @@
         "review",
         "completed"
       ]
+    },
+    "workspace": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "new_project",
+            "existing_project",
+            "unknown"
+          ]
+        },
+        "root_path": {
+          "type": "string"
+        },
+        "project_path": {
+          "type": "string"
+        },
+        "existing_project_path": {
+          "type": "string"
+        },
+        "allow_create_project_dir": {
+          "type": "boolean",
+          "default": false
+        },
+        "allowed_read_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "allowed_write_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "confirmation_status": {
+          "type": "string",
+          "enum": [
+            "unconfirmed",
+            "confirmed",
+            "rejected"
+          ]
+        },
+        "confirmed_by": {
+          "type": "string",
+          "enum": [
+            "human",
+            "system"
+          ]
+        },
+        "confirmed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
     }
   }
 }

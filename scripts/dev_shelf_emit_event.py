@@ -9,6 +9,7 @@ from typing import Any
 
 import dev_shelf_run_files as run_files
 import dev_shelf_state_updater as updater
+import dev_shelf_workspace as workspace_contract
 
 
 class EmitEventError(ValueError):
@@ -61,6 +62,8 @@ def build_artifact_event(args: argparse.Namespace) -> dict[str, Any]:
         event["path"] = args.path
     if args.produced_by:
         event["produced_by"] = args.produced_by
+    if args.feedback_path:
+        event["feedback_path"] = args.feedback_path
     return event
 
 
@@ -120,6 +123,33 @@ def build_task_type_event(args: argparse.Namespace) -> dict[str, Any]:
     return event
 
 
+def build_workspace_event(args: argparse.Namespace) -> dict[str, Any]:
+    event = build_common_event(
+        args,
+        event_type="workspace_status_changed",
+        id_parts=["workspace", args.workspace_status],
+    )
+    event["workspace_status"] = args.workspace_status
+    workspace: dict[str, Any] = {}
+    if args.workspace_json:
+        workspace = updater.load_json(Path(args.workspace_json))
+    for field in ["kind", "root_path", "project_path", "existing_project_path", "note"]:
+        value = getattr(args, field)
+        if value is not None:
+            workspace[field] = value
+    if args.allow_create_project_dir:
+        workspace["allow_create_project_dir"] = True
+    if args.allowed_read_path:
+        workspace["allowed_read_paths"] = args.allowed_read_path
+    if args.allowed_write_path:
+        workspace["allowed_write_paths"] = args.allowed_write_path
+    if workspace:
+        event["workspace"] = workspace
+    if args.decision_note:
+        event["decision_note"] = args.decision_note
+    return event
+
+
 def build_rollback_event(args: argparse.Namespace) -> dict[str, Any]:
     event = build_common_event(
         args,
@@ -140,6 +170,8 @@ def build_event(args: argparse.Namespace) -> dict[str, Any]:
         return build_stage_event(args)
     if args.command == "task-type":
         return build_task_type_event(args)
+    if args.command == "workspace":
+        return build_workspace_event(args)
     if args.command == "rollback":
         return build_rollback_event(args)
     raise EmitEventError(f"unsupported command: {args.command}")
@@ -202,6 +234,7 @@ def parse_args() -> argparse.Namespace:
     artifact.add_argument("--title")
     artifact.add_argument("--path")
     artifact.add_argument("--produced-by")
+    artifact.add_argument("--feedback-path")
 
     gate = subparsers.add_parser("gate", help="Emit a gate_status_changed event.")
     add_common_arguments(gate)
@@ -239,6 +272,19 @@ def parse_args() -> argparse.Namespace:
         help="Mark this run as not requiring existing_project_analysis.",
     )
     task_type.set_defaults(requires_existing_project_analysis=None)
+
+    workspace = subparsers.add_parser("workspace", help="Emit a workspace_status_changed event.")
+    add_common_arguments(workspace)
+    workspace.add_argument("--workspace-status", required=True, choices=sorted(workspace_contract.WORKSPACE_STATUSES))
+    workspace.add_argument("--workspace-json", help="Path to a JSON object containing workspace fields.")
+    workspace.add_argument("--kind", choices=sorted(workspace_contract.WORKSPACE_KINDS))
+    workspace.add_argument("--root-path")
+    workspace.add_argument("--project-path")
+    workspace.add_argument("--existing-project-path")
+    workspace.add_argument("--allow-create-project-dir", action="store_true")
+    workspace.add_argument("--allowed-read-path", action="append")
+    workspace.add_argument("--allowed-write-path", action="append")
+    workspace.add_argument("--decision-note")
 
     rollback = subparsers.add_parser("rollback", help="Emit a rollback_requested event.")
     add_common_arguments(rollback)

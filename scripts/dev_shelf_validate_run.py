@@ -9,9 +9,27 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import dev_shelf_workspace as workspace_contract
+
 
 NUMBERED_FILE_RE = re.compile(r"^(?P<sequence>\d{4})-(?P<slug>[a-z0-9][a-z0-9_-]*)\.(?P<ext>[a-z0-9]+)$")
 FINAL_ARTIFACT_STATUSES = {"approved", "done"}
+STAGE_SEQUENCE = [
+    "idea",
+    "requirements_drafting",
+    "requirement_confirmation",
+    "discussion",
+    "routing",
+    "skill_selection",
+    "confirmed_requirement",
+    "spec_drafting",
+    "spec_confirmation",
+    "reuse_decision",
+    "implementation_planning",
+    "execution",
+    "review",
+    "completed",
+]
 
 
 @dataclass
@@ -254,6 +272,145 @@ def validate_unresolved_items(run_state: dict[str, Any], findings: list[Finding]
             )
 
 
+def stage_at_or_after(current_stage: str | None, target_stage: str) -> bool:
+    if current_stage not in STAGE_SEQUENCE or target_stage not in STAGE_SEQUENCE:
+        return False
+    return STAGE_SEQUENCE.index(current_stage) >= STAGE_SEQUENCE.index(target_stage)
+
+
+def artifact_status(run_state: dict[str, Any], artifact_id: str) -> str:
+    for artifact in run_state.get("artifacts", []):
+        if isinstance(artifact, dict) and artifact.get("artifact_id") == artifact_id:
+            return artifact.get("status") or "missing"
+    return "missing"
+
+
+def gate_by_id(run_state: dict[str, Any], gate_id: str) -> dict[str, Any] | None:
+    for gate in run_state.get("human_gates", []):
+        if isinstance(gate, dict) and gate.get("gate_id") == gate_id:
+            return gate
+    return None
+
+
+def path_is_absolute(raw_path: str) -> bool:
+    return Path(raw_path).expanduser().is_absolute()
+
+
+def validate_workspace_paths(workspace: dict[str, Any], findings: list[Finding]) -> None:
+    kind = workspace.get("kind") or "unknown"
+    project_path = workspace.get("project_path")
+    root_path = workspace.get("root_path")
+    existing_project_path = workspace.get("existing_project_path")
+    status = workspace.get("confirmation_status") or "unconfirmed"
+    severity_if_unconfirmed = "warning" if status == "unconfirmed" else "error"
+
+    for field in ["root_path", "project_path", "existing_project_path"]:
+        value = workspace.get(field)
+        if value and not path_is_absolute(str(value)):
+            findings.append(Finding("error", f"workspace.{field}.absolute", f"`workspace.{field}` must be absolute"))
+
+    for field in ["allowed_read_paths", "allowed_write_paths"]:
+        value = workspace.get(field, [])
+        if not isinstance(value, list):
+            findings.append(Finding("error", f"workspace.{field}.type", f"`workspace.{field}` must be a list"))
+            continue
+        for item in value:
+            if not isinstance(item, str) or not path_is_absolute(item):
+                findings.append(Finding("error", f"workspace.{field}.absolute", f"`workspace.{field}` must contain absolute paths"))
+
+    if kind == "new_project":
+        if not root_path:
+            findings.append(Finding(severity_if_unconfirmed, "workspace.new_project.root_path", "new-project workspace should define `root_path`"))
+        if not project_path:
+            findings.append(Finding(severity_if_unconfirmed, "workspace.new_project.project_path", "new-project workspace should define `project_path`"))
+        if root_path and project_path and not workspace_contract.path_is_within(project_path, [root_path]):
+            findings.append(Finding("error", "workspace.new_project.project_under_root", "`project_path` must be inside `root_path`"))
+        if project_path and not Path(project_path).exists() and not workspace.get("allow_create_project_dir"):
+            findings.append(
+                Finding(
+                    severity_if_unconfirmed,
+                    "workspace.new_project.allow_create_project_dir",
+                    "new-project `project_path` does not exist and `allow_create_project_dir` is false",
+                )
+            )
+
+    if kind == "existing_project":
+        if not project_path:
+            findings.append(Finding(severity_if_unconfirmed, "workspace.existing_project.project_path", "existing-project workspace should define `project_path`"))
+        if existing_project_path and project_path and existing_project_path != project_path:
+            findings.append(Finding("error", "workspace.existing_project.path_match", "`existing_project_path` must match normalized `project_path`"))
+        if project_path and status == "confirmed" and not Path(project_path).exists():
+            findings.append(Finding("error", "workspace.existing_project.path_exists", "confirmed existing-project `project_path` does not exist", project_path))
+
+    allowed_write_paths = workspace.get("allowed_write_paths") or []
+    allowed_read_paths = workspace.get("allowed_read_paths") or []
+    if status == "confirmed" and not project_path:
+        findings.append(Finding("error", "workspace.confirmed.project_path", "confirmed workspace must define `project_path`"))
+    for write_path in allowed_write_paths:
+        if allowed_read_paths and workspace_contract.path_is_within(write_path, allowed_read_paths):
+            continue
+        if project_path and workspace_contract.path_is_within(write_path, [project_path]):
+            continue
+        findings.append(
+            Finding(
+                "error",
+                "workspace.allowed_write_paths.scope",
+                "`allowed_write_paths` entries must be inside `allowed_read_paths` or `project_path`",
+                write_path,
+            )
+        )
+
+
+def validate_workspace(run_state: dict[str, Any], findings: list[Finding]) -> None:
+    raw_workspace = run_state.get("workspace")
+    if raw_workspace is None:
+        return
+    if not isinstance(raw_workspace, dict):
+        findings.append(Finding("error", "workspace.type", "`workspace` must be an object"))
+        return
+
+    try:
+        workspace = workspace_contract.normalize_workspace(raw_workspace, run_state.get("project_context"))
+    except workspace_contract.WorkspaceError as exc:
+        findings.append(Finding("error", "workspace.normalize", f"workspace is invalid: {exc}"))
+        return
+    if workspace is None:
+        return
+
+    validate_workspace_paths(workspace, findings)
+    status = workspace.get("confirmation_status") or "unconfirmed"
+    gate = gate_by_id(run_state, workspace_contract.WORKSPACE_GATE_ID)
+    gate_status = gate.get("status") if gate else None
+
+    if status == "unconfirmed":
+        if gate is None:
+            findings.append(Finding("warning", "workspace.gate_missing", "unconfirmed workspace should have a pending workspace gate"))
+        elif gate_status != "pending":
+            findings.append(Finding("error", "workspace.gate_status", "unconfirmed workspace gate must be pending"))
+    elif status == "confirmed":
+        if gate and gate_status not in {"approved", "waived"}:
+            findings.append(Finding("error", "workspace.gate_status", "confirmed workspace gate must be approved or waived"))
+        if workspace.get("confirmed_by") == "ai":
+            findings.append(Finding("error", "workspace.confirmed_by", "AI is not allowed to confirm workspace"))
+    elif status == "rejected":
+        if gate and gate_status != "rejected":
+            findings.append(Finding("error", "workspace.gate_status", "rejected workspace gate must be rejected"))
+
+    if stage_at_or_after(run_state.get("current_stage"), "execution") and status != "confirmed":
+        findings.append(Finding("error", "workspace.execution_confirmed", "execution stage requires confirmed workspace"))
+
+    execution_todo_status = artifact_status(run_state, "execution_todo")
+    if stage_at_or_after(run_state.get("current_stage"), "execution") and execution_todo_status not in FINAL_ARTIFACT_STATUSES:
+        findings.append(Finding("error", "execution_todo.execution_confirmed", "execution stage requires approved/done execution_todo"))
+
+    if (
+        stage_at_or_after(run_state.get("current_stage"), "execution")
+        and status == "confirmed"
+        and not workspace.get("allowed_write_paths")
+    ):
+        findings.append(Finding("warning", "workspace.allowed_write_paths.empty", "confirmed execution workspace has no allowed write paths"))
+
+
 def validate_run(run_dir: Path) -> dict[str, Any]:
     findings: list[Finding] = []
     run_state_path, packets_dir, events_dir = validate_required_layout(run_dir, findings)
@@ -272,6 +429,7 @@ def validate_run(run_dir: Path) -> dict[str, Any]:
         validate_artifacts(run_dir, run_state, findings)
         validate_gate_status(run_state, findings)
         validate_unresolved_items(run_state, findings)
+        validate_workspace(run_state, findings)
 
     errors = [finding for finding in findings if finding.severity == "error"]
     warnings = [finding for finding in findings if finding.severity == "warning"]

@@ -11,6 +11,24 @@
   "task_type_description": "feature 适合在现有项目中新增能力、扩展流程或补齐一段功能链路。",
   "project_context": "existing_project",
   "requires_existing_project_analysis": true,
+  "workspace": {
+    "kind": "existing_project",
+    "root_path": "/home/hyc/projects",
+    "project_path": "/home/hyc/projects/dev-shelf",
+    "existing_project_path": "/home/hyc/projects/dev-shelf",
+    "allow_create_project_dir": false,
+    "allowed_read_paths": [
+      "/home/hyc/projects/dev-shelf"
+    ],
+    "allowed_write_paths": [
+      "/home/hyc/projects/dev-shelf/schemas",
+      "/home/hyc/projects/dev-shelf/scripts",
+      "/home/hyc/projects/dev-shelf/tests",
+      "/home/hyc/projects/dev-shelf/docs"
+    ],
+    "confirmation_status": "unconfirmed",
+    "note": "等待开发者确认 workspace。"
+  },
   "mode": "standard",
   "constraints": [
     "先不做 Web UI",

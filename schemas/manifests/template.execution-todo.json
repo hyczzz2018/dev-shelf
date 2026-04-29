@@ -64,6 +64,19 @@
       "source": "mixed",
       "stage": "implementation_planning",
       "path_hint": "templates/execution-todo-template-zh.md"
+    },
+    {
+      "artifact_id": "execution_todo_json",
+      "title": "执行待办 JSON companion",
+      "required": true,
+      "format": "json",
+      "companion_of": "execution_todo",
+      "review_required": false,
+      "status_on_produce": "done",
+      "description": "与 execution_todo Markdown 同步的机器可读执行合同，供 execution 阶段优先加载。",
+      "source": "ai",
+      "stage": "implementation_planning",
+      "path_hint": "templates/execution-todo-json-template-zh.md"
     }
   ],
   "entry_conditions": [
@@ -115,6 +128,8 @@
   },
   "references": [
     "templates/execution-todo-template-zh.md",
+    "templates/execution-todo-json-template-zh.md",
+    "schemas/execution-todo.schema.json",
     "templates/requirement-vs-spec-vs-todo-zh.md"
   ],
   "recommended_next": [

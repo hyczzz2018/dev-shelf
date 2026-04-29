@@ -16,6 +16,204 @@
 - `dev_shelf_explain_state.py`
 - `dev_shelf_resume_run.py`
 - `dev_shelf_wait_for_confirmation.py`
+- `dev_shelf_gateway.py`
+- `dev_shelf_gateway_status.py`
+- `dev_shelf_gateway_events.py`
+- `dev_shelf_apply_gateway_candidate.py`
+- `dev_shelf_workflow_action.py`
+- `dev_shelf_gateway_regression.py`
+- `pi-account`
+- `pi-a`
+- `pi-b`
+
+## dev_shelf_gateway.py 是做什么的
+
+它是 dev-shelf 调用真实 pi/Codex 的正式命令入口。内部复用 `dev_shelf_gateway/GatewayRunner`。
+
+默认会用当前已经验证过的本机 pi-mono 入口：
+
+```text
+node /home/hyc/projects/pi-mono/packages/coding-agent/dist/cli.js
+```
+
+默认 provider/model 是：
+
+```text
+openai-codex/gpt-5.4
+```
+
+推荐命令：
+
+```bash
+python3 scripts/dev_shelf_gateway.py \
+  --run-id run_pi-agent-gateway-spike_20260422075949 \
+  --account a \
+  --no-session \
+  --pretty
+```
+
+切换账号只改 `--account`：
+
+```bash
+python3 scripts/dev_shelf_gateway.py \
+  --run-id run_pi-agent-gateway-spike_20260422075949 \
+  --account c \
+  --no-session \
+  --pretty
+```
+
+如果要覆盖模型：
+
+```bash
+python3 scripts/dev_shelf_gateway.py \
+  --run-id run_xxx \
+  --account a \
+  --provider openai-codex \
+  --model gpt-5.4-mini \
+  --no-session \
+  --pretty
+```
+
+Gateway 会在调用 pi 前自动读取 `context_inputs.required` 中的必需上下文，并内联到 prompt。默认每个 required artifact 最多读取 20000 字符，超出会截断：
+
+```bash
+python3 scripts/dev_shelf_gateway.py \
+  --run-id run_xxx \
+  --account a \
+  --required-context-max-chars-per-item 12000 \
+  --no-session \
+  --pretty
+```
+
+每次运行结束后，Gateway 会在 runtime session 目录生成可人工 review 的结果文件：
+
+```text
+runs/<run_id>/artifacts/pi-agent-gateway/<session_id>/gateway-result.json
+runs/<run_id>/artifacts/pi-agent-gateway/<session_id>/gateway-result.md
+runs/<run_id>/artifacts/pi-agent-gateway/<session_id>/gateway-event-candidates.json
+runs/<run_id>/artifacts/pi-agent-gateway/<session_id>/gateway-event-candidates.md
+```
+
+`gateway-result.*` 只检查 `outputs_to_produce` 中显式声明的路径是否存在、是否位于 `allowed_write_paths` 内，并记录 summary。
+
+`gateway-event-candidates.*` 会基于安全产物生成候选 `artifact_status_changed` event，但仍不会自动写 `runs/<run_id>/events/`，也不会自动修改 `run-state.json`。
+
+查看最近一次 Gateway session：
+
+```bash
+python3 scripts/dev_shelf_gateway_status.py \
+  --run-id run_xxx \
+  --latest \
+  --pretty
+```
+
+按 cursor 读取 runtime events：
+
+```bash
+python3 scripts/dev_shelf_gateway_events.py \
+  --run-id run_xxx \
+  --cursor 0 \
+  --limit 100 \
+  --pretty
+```
+
+先 dry-run 检查候选事件：
+
+```bash
+python3 scripts/dev_shelf_apply_gateway_candidate.py \
+  --candidate runs/<run_id>/artifacts/pi-agent-gateway/<session_id>/gateway-event-candidates.json \
+  --pretty
+```
+
+确认后应用候选事件：
+
+```bash
+python3 scripts/dev_shelf_apply_gateway_candidate.py \
+  --candidate runs/<run_id>/artifacts/pi-agent-gateway/<session_id>/gateway-event-candidates.json \
+  --candidate-id candidate-0001-execution_todo \
+  --apply \
+  --pretty
+```
+
+应用时会写入标准 event 文件，并通过 state updater 更新 `run-state.json`；越权产物或未产出的候选项会被拒绝。
+
+## dev_shelf_workflow_action.py 是做什么的
+
+它是给后端 / 网页工作台准备的动作入口，避免页面直接读写 `run-state.json` 细节。
+
+当前支持：
+
+```bash
+python3 scripts/dev_shelf_workflow_action.py --pretty route \
+  --run-state runs/<run_id>/run-state.json
+
+python3 scripts/dev_shelf_workflow_action.py --pretty write-next-packet \
+  --run-state runs/<run_id>/run-state.json
+
+python3 scripts/dev_shelf_workflow_action.py --pretty apply-candidate \
+  --candidate runs/<run_id>/artifacts/pi-agent-gateway/<session_id>/gateway-event-candidates.json
+
+python3 scripts/dev_shelf_workflow_action.py --pretty validate \
+  runs/<run_id>
+```
+
+`apply-candidate` 默认只 dry-run；只有加 `--apply` 才会写 event 并更新 run-state。
+
+## Gateway 标准回归命令
+
+mock 回归，不消耗订阅额度：
+
+```bash
+python3 scripts/dev_shelf_gateway_regression.py mock
+```
+
+产物闭环回归，不消耗订阅额度：
+
+```bash
+python3 scripts/dev_shelf_gateway_regression.py output-e2e
+```
+
+真实 pi 轻量回归，会消耗少量订阅额度：
+
+```bash
+python3 scripts/dev_shelf_gateway_regression.py real-light \
+  --run-id run_pi-agent-gateway-spike_20260422075949 \
+  --account a
+```
+
+## pi-account / pi-a / pi-b 是做什么的
+
+这些脚本是本机 pi CLI 的账号切换包装。推荐使用通用入口：
+
+```bash
+scripts/pi-account a --list-models codex
+scripts/pi-account c
+scripts/pi-account d --list-models codex
+```
+
+账号目录规则：
+
+- `scripts/pi-account a` 使用 `~/.pi/agent-codex-a`
+- `scripts/pi-account c` 使用 `~/.pi/agent-codex-c`
+- `scripts/pi-account d` 使用 `~/.pi/agent-codex-d`
+- `scripts/pi-account default` 或 `scripts/pi-account main` 使用 `~/.pi/agent`
+
+`pi-a` / `pi-b` 是兼容短名：
+
+- `scripts/pi-a` 使用 `~/.pi/agent-codex-a`
+- `scripts/pi-b` 使用 `~/.pi/agent-codex-b`
+
+它们默认调用 `/home/hyc/projects/pi-mono/packages/coding-agent/dist/cli.js`。如果 pi CLI 路径变化，可以用 `PI_CLI` 覆盖：
+
+```bash
+PI_CLI=/path/to/pi/dist/cli.js scripts/pi-account c --list-models codex
+```
+
+也可以统一覆盖账号基目录：
+
+```bash
+PI_ACCOUNT_BASE_DIR=/secure/pi-accounts scripts/pi-account c --list-models codex
+```
 
 ## dev_shelf_start_project.py 是做什么的
 
@@ -157,11 +355,14 @@ python3 scripts/dev_shelf_router.py \
 1. 读取一份 `run state`
 2. 可选地应用一个或多个 `state event`
 3. 调用 router 判断下一步
-4. 调用 manifest executor 生成执行包
-5. 可选地把更新后的 `run state` 写回新文件
-6. 可选地把当前轮 packet 自动写入 `runs/<run_id>/packets/`
+4. 自动应用可安全吞掉的 `enter_stage` 系统事件，并继续 route
+5. 调用 manifest executor 生成执行包
+6. 可选地把更新后的 `run state` 写回新文件
+7. 可选地把当前轮 packet 自动写入 `runs/<run_id>/packets/`
 
 它仍然不负责调用模型，也不负责生成业务产物。
+
+runner 会自动处理普通阶段切换，例如进入 `implementation_planning` 后继续生成 `execution_todo` packet。为了避免跳过真实代码实现或验收，它不会自动吞掉 `stage.execution`、`stage.review`、`stage.completed`。
 
 ### 只运行当前状态
 
@@ -208,6 +409,8 @@ python3 scripts/dev_shelf_runner.py \
 
 不需要再手工猜下一个编号，也不会出现同编号 `.json` / `.md` 内容不一致。
 
+如果本轮自动应用了中间 `stage_entered` 事件，runner 会先把事件写入 `events/` 并更新 `run-state.json`，再写最终需要 agent 或人工处理的 packet。
+
 ## dev_shelf_state_updater.py 是做什么的
 
 它读取：
@@ -221,6 +424,20 @@ python3 scripts/dev_shelf_runner.py \
 
 - 决定下一步去哪
 - 执行 manifest
+
+它现在也支持 `workspace_status_changed` 事件，用来把 `workspace.confirmation_status`、`confirmed_by`、`confirmed_at` 写回 run-state，并同步 `workspace_approval` 人工门禁。AI actor 不能确认 workspace。
+
+推荐命令：
+
+```bash
+python3 scripts/dev_shelf_emit_event.py workspace \
+  --run-state runs/<run_id>/run-state.json \
+  --actor human \
+  --workspace-status confirmed \
+  --workspace-json /path/to/workspace.json \
+  --apply \
+  --pretty
+```
 
 ## dev_shelf_explain_state.py 是做什么的
 
@@ -493,13 +710,32 @@ python3 scripts/dev_shelf_validate_run.py \
 
 然后生成一份执行包。
 
+执行包落盘时 `.json` 保留完整结构化 contract，`.md` 是给 agent 读取的紧凑执行视图。人类评审材料仍是 `docs/<project_slug>/` 下的需求确认、现有项目分析、spec、复用判断和执行待办等 artifact，不依赖 packet markdown。
+
 这份执行包会告诉 AI / agent：
 
 - 当前要执行哪个 manifest 或 stage
-- 需要先加载哪些 reference
+- 默认必须加载哪些上下文
+- 哪些上下文只能说明原因后按需加载
+- 哪些材料只用于审计或默认禁止加载
+- 需要加载哪些 reference
 - 需要依赖哪些输入产物
 - 应该产出哪些 artifact
 - 完成后应该生成什么 state event
+
+执行包里的关键字段：
+
+- `context_policy`：默认 `required_only`，禁止全文加载历史。
+- `context_inputs.required`：本轮必须读取的 artifact inputs 和 references。
+- `context_inputs.optional`：可按需读取，但读取前要说明原因。
+- `context_inputs.audit_only`：例如 `events/`，只用于 audit/debug/rollback/复盘。
+- `context_inputs.forbidden_by_default`：旧 packets、未列入本轮上下文的 docs/runs 文件。
+
+当 packet 进入或处于 `execution` 阶段时，`execution_todo` 是主合同。若 `execution_todo_json` companion 可用，packet 会优先把它放进 `context_inputs.required`；若 companion 缺失，则回退读取已人工确认的 Markdown `execution_todo`。需求确认、现有项目分析、spec、复用判断和 Markdown 待办默认不全文读取，只能作为 optional/on-demand 补充材料。
+
+packet markdown 默认只展示执行必要信息：workspace contract、context rules、required/optional context、output contract、human gate、state event 摘要和 hard instructions。完整 router result、event 模板和 debug 信息仍保留在 packet JSON。
+
+其中 `Output Contract` 只展示本轮尚未完成的输出项；`review_required=false` 的 companion 产物不会新增人工确认门禁；`Hard Instructions` 是按 packet 语义去重后的执行硬规则摘要，不再机械重复 JSON 里的原始 instruction 文案。
 
 它不负责：
 

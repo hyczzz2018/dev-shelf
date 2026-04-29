@@ -4,7 +4,7 @@
 
 它的目标不是替代现有的 `catalog/`、`playbooks/`、`skills/`、`templates/`，而是把这些内容里最关键的运行信息收成机器可读对象，让后续流程编排、状态推进和自动校验有统一契约。
 
-当前定义四类核心对象：
+当前定义五类核心对象：
 
 ## 1. shelf manifest
 
@@ -75,11 +75,22 @@
 - 任务类型是否已确认
 - 项目上下文
 - 是否需要现有项目分析
+- workspace：`project_path`、允许读写路径、是否已确认
 - 模式
 
 对应 schema：
 
 - `schemas/project-intake.schema.json`
+
+## 5. execution todo JSON companion
+
+用于把人工确认的 Markdown 执行待办同步成机器可读合同。
+
+它不替代 `execution_todo` 的人工确认，只给 execution packet 和自动化工具一个更稳定的读取目标。
+
+对应 schema：
+
+- `schemas/execution-todo.schema.json`
 
 ## manifest 放在哪里
 
@@ -147,11 +158,23 @@
 - `spec`
 - `implementation_plan`
 - `execution_todo`
+- `execution_todo_json`
 - `review_report`
 
 这不是封死的列表，只是当前第一版默认约定。
 
 其中 `existing_project_analysis` 用于改造已有项目时，在进入 spec 前先记录旧系统入口、相关模块、当前行为、必须保持不变的行为、影响范围和风险。`run-state.schema.json` 没有把 `artifact_id` 限死成枚举，因此新增这类稳定产物不需要修改 schema，只需要在 manifest 和文档约定里说明。
+
+## workspace contract
+
+`project-intake` 和 `run-state` 可以记录同一份最小 workspace：
+
+- `workspace.project_path` 是后续 Agent Gateway / pi agent 的目标 cwd。
+- `workspace.allowed_read_paths` 是真实项目读取范围。
+- `workspace.allowed_write_paths` 是真实项目写入范围，允许为空。
+- `workspace.confirmation_status` 缺省按 `unconfirmed` 处理。
+
+workspace 未确认时，router 不允许进入会读取或写入真实项目的单元；进入 `execution` 前还必须同时满足 `execution_todo` 已人工确认。
 
 现有项目改造的关键约定：
 
@@ -207,6 +230,16 @@
 如果要把 router 结果转成 AI 可执行的上下文包，当前仓库已经补了一个 manifest executor：
 
 - `scripts/dev_shelf_manifest_executor.py`
+
+manifest executor 生成的 execution packet 会包含：
+
+- `context_policy`：本轮上下文加载策略，默认 `required_only`。
+- `context_inputs.required`：默认必须读取的输入产物和本轮 reference。
+- `context_inputs.optional`：只能说明原因后按需读取的补充材料。
+- `context_inputs.audit_only`：默认只用于审计、debug、rollback 或复盘的材料，例如 `events/`。
+- `context_inputs.forbidden_by_default`：默认禁止读取的历史材料，例如旧 packets 和未列入本轮上下文的 docs/runs 文件。
+
+execution 阶段的 packet 会把 `execution_todo` 放入 required context，并把需求确认、现有项目分析、spec、复用判断降为 optional/on-demand 的补充材料。
 
 如果要把执行结果写回运行状态，当前仓库已经补了一个状态更新脚本：
 

@@ -33,6 +33,7 @@
 - `reuse-decision-template-zh.md`
 - `implementation-plan-template-zh.md`
 - `execution-todo-template-zh.md`
+- `execution-todo-json-template-zh.md`
 
 ## 模板使用顺序
 
@@ -45,7 +46,7 @@
 5. 需求确认后，再进入 `dev-shelf`
 6. 如果是现有项目改造，先用 `existing-project-analysis-template-zh.md` 分析旧系统
 7. 再产出 spec 和复用判断
-8. 再用 `execution-todo-template-zh.md` 拆执行待办
+8. 再用 `execution-todo-template-zh.md` 拆执行待办，并用 `execution-todo-json-template-zh.md` 同步机器可读 companion
 9. 最后再进入开发实现
 
 ## 模板使用规则

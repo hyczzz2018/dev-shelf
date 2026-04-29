@@ -85,6 +85,9 @@
       "type": "boolean",
       "default": false
     },
+    "workspace": {
+      "$ref": "#/$defs/workspace"
+    },
     "mode": {
       "type": "string",
       "enum": [
@@ -104,6 +107,72 @@
       "type": "array",
       "items": {
         "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "workspace": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "new_project",
+            "existing_project",
+            "unknown"
+          ]
+        },
+        "root_path": {
+          "type": "string"
+        },
+        "project_path": {
+          "type": "string"
+        },
+        "existing_project_path": {
+          "type": "string"
+        },
+        "allow_create_project_dir": {
+          "type": "boolean",
+          "default": false
+        },
+        "allowed_read_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "allowed_write_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "confirmation_status": {
+          "type": "string",
+          "enum": [
+            "unconfirmed",
+            "confirmed",
+            "rejected"
+          ],
+          "default": "unconfirmed"
+        },
+        "confirmed_by": {
+          "type": "string",
+          "enum": [
+            "human",
+            "system"
+          ]
+        },
+        "confirmed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "note": {
+          "type": "string"
+        }
       }
     }
   }

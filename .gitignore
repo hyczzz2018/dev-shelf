@@ -41,6 +41,8 @@ dist/
 Thumbs.db
 .idea/
 .vscode/
+.claude/
+.workbench/
 *.swp
 *.swo
 

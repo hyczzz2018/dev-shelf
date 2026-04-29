@@ -123,10 +123,14 @@ def write_next_packet(run_state_path: Path, manifests_dir: Path) -> PacketSnapsh
         )
 
     state = load_run_state(run_state_path)
-    cycle = runner.build_cycle_result(state, manifests_dir, applied_events=[])
+    outcome = runner.build_cycle(state, manifests_dir, applied_events=[])
+    if outcome.auto_events:
+        for event in outcome.auto_events:
+            run_files.write_event(run_dir, event, pretty=True)
+        run_state_path.write_text(runner.dump_json(outcome.run_state, True) + "\n", encoding="utf-8")
     run_files.write_packet_pair(
         run_dir,
-        cycle["execution_packet"],
+        outcome.result["execution_packet"],
         markdown_renderer=executor.markdown_packet,
         pretty=True,
     )

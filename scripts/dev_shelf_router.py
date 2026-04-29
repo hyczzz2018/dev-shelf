@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import dev_shelf_workspace as workspace_contract
+
 
 FINAL_ARTIFACT_STATUSES = {"approved", "done"}
 ACTIVE_ARTIFACT_STATUSES = {"draft", "in_review"}
@@ -29,6 +31,7 @@ CONFIRMATION_GATES = {
         "required_for_stage": "execution",
     },
 }
+IMPLEMENTATION_RESULT_ARTIFACT_ID = "implementation_result"
 STAGE_SEQUENCE = [
     "idea",
     "requirements_drafting",
@@ -163,6 +166,21 @@ def artifact_is_final(artifact_index: dict[str, dict[str, Any]], artifact_id: st
     return artifact.get("status") in FINAL_ARTIFACT_STATUSES
 
 
+def manifest_output_is_complete(output: dict[str, Any], artifact: dict[str, Any] | None) -> bool:
+    if not artifact:
+        return False
+    status = artifact.get("status")
+    if status in FINAL_ARTIFACT_STATUSES:
+        return True
+    if (
+        output.get("review_required") is False
+        and status in ACTIVE_ARTIFACT_STATUSES
+        and bool(artifact.get("path"))
+    ):
+        return True
+    return False
+
+
 def artifact_gate_id(artifact_id: str) -> str:
     return f"{artifact_id}_approval"
 
@@ -220,6 +238,12 @@ def manifest_confirmation_block(
     ):
         return "现有项目分析未人工确认前，不允许生成 spec。"
 
+    if (
+        workspace_contract.manifest_requires_workspace(manifest_id)
+        and not workspace_contract.workspace_is_confirmed(run_state)
+    ):
+        return "workspace 未人工确认前，不允许读取真实项目做现有项目分析。"
+
     if manifest_id == "template.reuse-decision" and not artifact_is_final(artifact_index, "spec"):
         return "spec 未人工确认前，不允许生成复用判断。"
 
@@ -267,7 +291,40 @@ def stage_confirmation_blocks(
                     "reason": reason,
                 }
             )
+    if stage_index >= STAGE_SEQUENCE.index("execution") and not workspace_contract.workspace_is_confirmed(run_state):
+        blocks.append(
+            {
+                "gate_id": workspace_contract.WORKSPACE_GATE_ID,
+                "current_status": workspace_contract.workspace_confirmation_status(run_state),
+                "required_status": ["confirmed"],
+                "reason": "进入代码实现前必须人工确认 workspace。",
+            }
+        )
     return blocks
+
+
+def workspace_gate_needed_for_current_step(
+    run_state: dict[str, Any],
+    artifact_index: dict[str, dict[str, Any]],
+) -> dict[str, Any] | None:
+    if workspace_contract.workspace_is_confirmed(run_state):
+        return None
+    current_stage = run_state.get("current_stage")
+    if (
+        run_state.get("requires_existing_project_analysis")
+        and current_stage in {"confirmed_requirement", "skill_selection"}
+        and not artifact_is_final(artifact_index, "existing_project_analysis")
+    ):
+        return workspace_contract.workspace_gate(
+            required_for_stage="confirmed_requirement",
+            note="workspace 未确认，不能读取真实项目做现有项目分析。",
+        )
+    if current_stage == "implementation_planning" and artifact_is_final(artifact_index, "execution_todo"):
+        return workspace_contract.workspace_gate(
+            required_for_stage="execution",
+            note="workspace 未确认，不能进入代码实现。",
+        )
+    return None
 
 
 def blocking_items_for_stage(run_state: dict[str, Any], stage_id: str | None) -> list[dict[str, Any]]:
@@ -312,7 +369,7 @@ def score_manifest(
         artifact = artifact_index.get(artifact_id)
         status = artifact.get("status") if artifact else "missing"
 
-        if status in FINAL_ARTIFACT_STATUSES:
+        if manifest_output_is_complete(output, artifact):
             continue
         has_pending_output = True
         if status in ACTIVE_ARTIFACT_STATUSES:
@@ -385,7 +442,7 @@ def infer_next_stage(
     if current_stage == "implementation_planning" and artifact_is_final(artifact_index, "execution_todo"):
         return "execution", "执行待办已完成，可以进入实现阶段。"
 
-    if current_stage == "execution":
+    if current_stage == "execution" and artifact_is_final(artifact_index, IMPLEMENTATION_RESULT_ARTIFACT_ID):
         return "review", "实现阶段完成后应进入 review。"
 
     if current_stage == "review":
@@ -445,6 +502,20 @@ def route_run_state(run_state: dict[str, Any], manifests: list[dict[str, Any]]) 
             "next_step_after_approval": "人工确认写回状态后，必须重新调用 router；不要直接执行调试候选项。",
         }
 
+    workspace_gate = workspace_gate_needed_for_current_step(run_state, artifact_index)
+    if workspace_gate:
+        return {
+            "run_id": run_state.get("run_id"),
+            "current_stage": current_stage,
+            "status": status,
+            "decision_type": "wait_for_human",
+            "target": [workspace_gate.get("gate_id")],
+            "reason": workspace_gate.get("decision_note"),
+            "pending_human_gates": [workspace_gate],
+            "debug_candidates_before_approval": [candidate_payload(item) for item in candidates],
+            "next_step_after_approval": "workspace 确认写回状态后，必须重新调用 router。",
+        }
+
     blocking_now = blocking_items_for_stage(run_state, current_stage)
     if status == "blocked" or blocking_now:
         return {
@@ -456,6 +527,16 @@ def route_run_state(run_state: dict[str, Any], manifests: list[dict[str, Any]]) 
             "reason": "当前阶段存在阻塞项，应该先清理未解决问题。",
             "blocking_items": blocking_now,
             "candidates": [candidate_payload(item) for item in candidates],
+        }
+
+    if current_stage == "execution" and not artifact_is_final(artifact_index, IMPLEMENTATION_RESULT_ARTIFACT_ID):
+        return {
+            "run_id": run_state.get("run_id"),
+            "current_stage": current_stage,
+            "status": status,
+            "decision_type": "run_manifest",
+            "target": "stage.execution",
+            "reason": "已进入代码实现阶段，应基于 execution_todo_json 启动 Gateway 修改真实项目。",
         }
 
     if candidates:

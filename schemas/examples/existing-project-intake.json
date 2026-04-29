@@ -11,6 +11,22 @@
   "task_type_description": "refactor 适合在不改变外部行为的前提下，调整结构、分层或可维护性。",
   "project_context": "existing_project",
   "requires_existing_project_analysis": true,
+  "workspace": {
+    "kind": "existing_project",
+    "root_path": "/home/hyc/projects",
+    "project_path": "/home/hyc/projects/legacy-app",
+    "existing_project_path": "/home/hyc/projects/legacy-app",
+    "allow_create_project_dir": false,
+    "allowed_read_paths": [
+      "/home/hyc/projects/legacy-app"
+    ],
+    "allowed_write_paths": [
+      "/home/hyc/projects/legacy-app/src/pages/settings",
+      "/home/hyc/projects/legacy-app/src/services/settings.ts"
+    ],
+    "confirmation_status": "unconfirmed",
+    "note": "示例路径需要在真实 run 中由开发者确认。"
+  },
   "mode": "standard",
   "constraints": [
     "不破坏现有行为",

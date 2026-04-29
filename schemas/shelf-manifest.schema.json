@@ -219,6 +219,23 @@
           ],
           "default": "markdown"
         },
+        "companion_of": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$"
+        },
+        "review_required": {
+          "type": "boolean",
+          "default": true
+        },
+        "status_on_produce": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "in_review",
+            "done"
+          ],
+          "default": "draft"
+        },
         "description": {
           "type": "string",
           "minLength": 1

@@ -11,6 +11,7 @@ from typing import Any
 
 import dev_shelf_init_run as init_run
 import dev_shelf_run_files as run_files
+import dev_shelf_workspace as workspace_contract
 
 
 ARTIFACT_STATUSES = {"missing", "draft", "in_review", "approved", "rejected", "done"}
@@ -100,6 +101,7 @@ def validate_common_event(event: dict[str, Any]) -> None:
         "stage_entered",
         "rollback_requested",
         "task_type_classified",
+        "workspace_status_changed",
     }:
         raise StateUpdateError("unsupported event_type")
 
@@ -262,6 +264,34 @@ def ensure_existing_project_analysis_artifact(state: dict[str, Any]) -> None:
     )
 
 
+def sync_workspace_gate(state: dict[str, Any], status: str, actor: str, note: str | None = None) -> None:
+    gate_status = {
+        "unconfirmed": "pending",
+        "confirmed": "approved",
+        "rejected": "rejected",
+    }[status]
+    gate = workspace_contract.workspace_gate(
+        status=gate_status,
+        note=note
+        or (
+            "workspace 已人工确认。"
+            if status == "confirmed"
+            else "workspace 已被退回，需要重新确认。"
+            if status == "rejected"
+            else "workspace 未确认，不能读取或写入真实项目。"
+        ),
+    )
+    if status == "confirmed":
+        gate["decision_note"] = f"workspace 已由 {actor} 确认通过。"
+    upsert_human_gate(state, gate)
+    if status == "unconfirmed":
+        state["status"] = "awaiting_human"
+    elif status == "rejected":
+        state["status"] = "blocked"
+    else:
+        maybe_mark_ready(state)
+
+
 def maybe_mark_ready(state: dict[str, Any]) -> None:
     if state.get("status") == "awaiting_human" and pending_gate_count(state) == 0:
         state["status"] = "ready_for_next_stage"
@@ -318,6 +348,10 @@ def update_artifact_status(state: dict[str, Any], event: dict[str, Any], at: str
         artifact["path"] = event["path"]
     if event.get("produced_by"):
         artifact["produced_by"] = event["produced_by"]
+    if event.get("feedback_path"):
+        feedback_paths = artifact.setdefault("revision_feedback_paths", [])
+        if event["feedback_path"] not in feedback_paths:
+            feedback_paths.append(event["feedback_path"])
 
     gate_touched = sync_artifact_confirmation_gate(
         state,
@@ -558,6 +592,67 @@ def update_task_type_classification(state: dict[str, Any], event: dict[str, Any]
     )
 
 
+def update_workspace_status(state: dict[str, Any], event: dict[str, Any], at: str) -> None:
+    require_event_fields(event, ["workspace_status"])
+    workspace_status = event["workspace_status"]
+    if workspace_status not in workspace_contract.WORKSPACE_STATUSES:
+        raise StateUpdateError(f"unsupported workspace_status: {workspace_status}")
+    if workspace_status == "confirmed" and event["actor"] == "ai":
+        raise StateUpdateError("AI actor is not allowed to confirm workspace")
+
+    raw_workspace = event.get("workspace")
+    if raw_workspace is None:
+        raw_workspace = state.get("workspace")
+    workspace = workspace_contract.normalize_workspace(
+        raw_workspace,
+        state.get("project_context"),
+    ) or {}
+    workspace["confirmation_status"] = workspace_status
+    if workspace_status == "confirmed" and not workspace.get("project_path"):
+        raise StateUpdateError("confirmed workspace requires project_path")
+    if workspace_status == "confirmed":
+        workspace["confirmed_by"] = event["actor"]
+        workspace["confirmed_at"] = event.get("at") or at
+    if event.get("note"):
+        workspace["note"] = event["note"]
+    state["workspace"] = workspace
+
+    sync_workspace_gate(
+        state,
+        workspace_status,
+        event["actor"],
+        event.get("decision_note") or event.get("note"),
+    )
+
+    upsert_confirmed_item(
+        state,
+        {
+            "id": "workspace_contract",
+            "text": (
+                "workspace 已确认。"
+                if workspace_status == "confirmed"
+                else "workspace 尚未确认。"
+                if workspace_status == "unconfirmed"
+                else "workspace 已被退回。"
+            ),
+            "status": "confirmed" if workspace_status == "confirmed" else "rejected" if workspace_status == "rejected" else "assumed",
+            "confirmed_by": event["actor"] if workspace_status == "confirmed" else "system",
+            "note": event.get("decision_note") or event.get("note") or "",
+        },
+    )
+
+    current_stage = state.get("current_stage")
+    append_history(
+        state,
+        action="approve" if workspace_status == "confirmed" else "reject" if workspace_status == "rejected" else "block",
+        actor=event["actor"],
+        from_stage=current_stage,
+        to_stage=current_stage,
+        reason=event.get("decision_note") or event.get("note") or f"workspace status changed to `{workspace_status}`",
+        at=at,
+    )
+
+
 def apply_event(run_state: dict[str, Any], event: dict[str, Any]) -> dict[str, Any]:
     validate_common_event(event)
     state = copy.deepcopy(run_state)
@@ -574,6 +669,8 @@ def apply_event(run_state: dict[str, Any], event: dict[str, Any]) -> dict[str, A
         request_rollback(state, event, at)
     elif event_type == "task_type_classified":
         update_task_type_classification(state, event, at)
+    elif event_type == "workspace_status_changed":
+        update_workspace_status(state, event, at)
     else:
         raise StateUpdateError(f"unsupported event_type: {event_type}")
 

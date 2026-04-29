@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat >&2 <<'EOF'
+usage: scripts/pi-account <account> [pi args...]
+
+Examples:
+  scripts/pi-account a --list-models codex
+  scripts/pi-account c
+  scripts/pi-account default --help
+
+Named accounts map to ~/.pi/agent-codex-<account>.
+Special names default/main map to ~/.pi/agent.
+
+Environment overrides:
+  PI_CLI              Path to pi dist/cli.js
+  PI_ACCOUNT_BASE_DIR Base directory for named account dirs
+EOF
+}
+
+if [[ $# -lt 1 ]]; then
+  usage
+  exit 2
+fi
+
+account="$1"
+shift
+
+if [[ "$account" =~ [^A-Za-z0-9_.-] || ! "$account" =~ ^[A-Za-z0-9] ]]; then
+  echo "invalid account name: $account" >&2
+  exit 2
+fi
+
+case "$account" in
+  default|main)
+    account_dir="${PI_ACCOUNT_DEFAULT_DIR:-$HOME/.pi/agent}"
+    ;;
+  *)
+    base_dir="${PI_ACCOUNT_BASE_DIR:-$HOME/.pi}"
+    account_dir="$base_dir/agent-codex-$account"
+    ;;
+esac
+
+mkdir -p "$account_dir"
+chmod 700 "$account_dir"
+
+export PI_CODING_AGENT_DIR="$account_dir"
+PI_CLI="${PI_CLI:-}"
+
+if [[ -n "$PI_CLI" ]]; then
+  exec node "$PI_CLI" "$@"
+fi
+
+exec pi "$@"

@@ -10,6 +10,22 @@
   "task_type_description": "structured-llm-app 适合需要模型调用、结构化输出约束和工程分层的 LLM 应用或功能。",
   "project_context": "new_project",
   "requires_existing_project_analysis": false,
+  "workspace": {
+    "kind": "new_project",
+    "root_path": "/tmp",
+    "project_path": "/tmp/photo-check-v2",
+    "allow_create_project_dir": true,
+    "allowed_read_paths": [
+      "/tmp/photo-check-v2"
+    ],
+    "allowed_write_paths": [
+      "/tmp/photo-check-v2"
+    ],
+    "confirmation_status": "confirmed",
+    "confirmed_by": "human",
+    "confirmed_at": "2026-04-13T08:50:00Z",
+    "note": "示例 run 已确认 workspace。"
+  },
   "mode": "standard",
   "current_stage": "spec_confirmation",
   "status": "awaiting_human",
@@ -91,9 +107,22 @@
       "artifact_id": "execution_todo",
       "title": "执行待办",
       "status": "missing"
+    },
+    {
+      "artifact_id": "execution_todo_json",
+      "title": "执行待办 JSON companion",
+      "status": "missing"
     }
   ],
   "human_gates": [
+    {
+      "gate_id": "workspace_approval",
+      "label": "workspace 人工确认",
+      "required_for_stage": "confirmed_requirement",
+      "status": "approved",
+      "owner": "developer",
+      "decision_note": "workspace 已人工确认。"
+    },
     {
       "gate_id": "spec_review_round_1",
       "label": "第一轮 spec 人工确认",

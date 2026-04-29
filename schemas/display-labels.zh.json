@@ -7,6 +7,7 @@
     "execution packet": "下一步执行说明",
     "artifact": "阶段产物",
     "manifest": "流程单元",
+    "workspace": "工作空间",
     "human gate": "人工确认点",
     "pending gate": "待确认项"
   },
@@ -51,6 +52,8 @@
     "spec": "方案设计",
     "reuse_decision": "复用判断",
     "execution_todo": "执行待办",
+    "execution_todo_json": "执行待办 JSON companion",
+    "implementation_result": "实现结果",
     "review_report": "检查报告",
     "final_summary": "最终总结"
   },
@@ -70,12 +73,18 @@
     "unknown": "暂未确认"
   },
   "gate_labels": {
+    "workspace_approval": "确认 workspace",
     "existing_project_analysis_approval": "确认现有项目分析",
     "spec_approval": "确认方案设计",
     "reuse_decision_approval": "确认复用判断",
     "execution_todo_approval": "确认执行待办"
   },
   "blocked_actions": {
+    "workspace_approval": [
+      "确认前不允许读取真实项目",
+      "确认前不允许写入真实项目",
+      "确认前不允许进入代码实现"
+    ],
     "existing_project_analysis_approval": [
       "确认前不允许编写方案设计",
       "确认前不允许生成执行待办",

@@ -151,3 +151,4 @@
 - 一份按组拆好的执行待办
 - 一份明确的执行顺序
 - 一组可直接进入开发的实现任务
+- 一份同步的 `execution_todo_json` companion，符合 `schemas/execution-todo.schema.json`
