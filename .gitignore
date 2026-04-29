@@ -31,6 +31,9 @@ dist/
 *.tmp
 *.temp
 
+# Local dev-shelf run instances
+runs/run_*/
+
 # Local databases
 *.db
 *.sqlite
