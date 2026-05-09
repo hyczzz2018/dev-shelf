@@ -15,6 +15,9 @@ FINAL_ARTIFACT_STATUSES = {"approved", "done"}
 ACTIVE_ARTIFACT_STATUSES = {"draft", "in_review"}
 EXECUTION_TODO_ARTIFACT_ID = "execution_todo"
 EXECUTION_TODO_JSON_ARTIFACT_ID = "execution_todo_json"
+IMPLEMENTATION_RESULT_ARTIFACT_ID = "implementation_result"
+QUICK_DEPLOY_GUIDE_ARTIFACT_ID = "quick_deploy_guide"
+REVIEW_REPORT_ARTIFACT_ID = "review_report"
 CONTEXT_POLICY = {
     "default_load_mode": "required_only",
     "allow_optional_on_demand": True,
@@ -37,6 +40,8 @@ ARTIFACT_FILENAMES = {
     "execution_todo": "execution-todo.md",
     "execution_todo_json": "execution-todo.json",
     "implementation_result": "implementation-result.md",
+    "quick_deploy_guide": "quick-deploy-guide.md",
+    "review_report": "review-report.md",
 }
 
 
@@ -174,28 +179,66 @@ def artifact_context_item(
     }
 
 
-def feedback_context_item(artifact_id: str, path: str, index: int) -> dict[str, Any]:
-    return {
+def feedback_context_item(
+    artifact_id: str,
+    feedback: dict[str, Any],
+    index: int,
+) -> dict[str, Any]:
+    path = str(feedback.get("path") or "")
+    item = {
         "kind": "feedback",
-        "artifact_id": f"{artifact_id}_revision_feedback_{index}",
+        "artifact_id": feedback.get("feedback_id") or f"{artifact_id}_revision_feedback_{index}",
         "target_artifact_id": artifact_id,
+        "target_revision_id": feedback.get("target_revision_id"),
         "title": f"{artifact_id} 人工修改意见 {index}",
         "path": path,
         "available": True,
         "source_field": "artifact_revision_feedback",
         "reason": f"`{artifact_id}` 被退回后的人工修改意见；重新生成该产物必须读取并落实。",
     }
+    if feedback.get("feedback_id"):
+        item["feedback_id"] = feedback["feedback_id"]
+    if feedback.get("created_at"):
+        item["created_at"] = feedback["created_at"]
+    return {key: value for key, value in item.items() if value is not None}
 
 
-def revision_feedback_paths(
+def revision_feedback_items(
     run_state: dict[str, Any],
     artifact_id: str,
     artifact: dict[str, Any] | None,
-) -> list[str]:
-    paths: list[str] = []
+) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    seen_paths: set[str] = set()
+
+    def append_path(path: str, source: dict[str, Any] | None = None) -> None:
+        if not path or path in seen_paths:
+            return
+        seen_paths.add(path)
+        item = dict(source or {})
+        item["path"] = path
+        items.append(item)
+
+    for record in (artifact or {}).get("feedback_records", []):
+        if not isinstance(record, dict) or record.get("status") == "applied":
+            continue
+        path = record.get("path")
+        if isinstance(path, str):
+            append_path(path, record)
     for path in (artifact or {}).get("revision_feedback_paths", []):
-        if isinstance(path, str) and path not in paths:
-            paths.append(path)
+        if isinstance(path, str):
+            append_path(path)
+    for revision in (artifact or {}).get("revisions", []):
+        if not isinstance(revision, dict):
+            continue
+        for path in revision.get("feedback_paths", []):
+            if isinstance(path, str):
+                append_path(
+                    path,
+                    {
+                        "target_revision_id": revision.get("revision_id"),
+                    },
+                )
 
     pattern = re.compile(r"反馈记录：([^。\s]+)")
     for entry in run_state.get("history", []):
@@ -204,9 +247,17 @@ def revision_feedback_paths(
         reason = str(entry.get("reason") or "")
         for match in pattern.findall(reason):
             path = match.strip()
-            if Path(path).name.endswith(f"-{artifact_id}.md") and path not in paths:
-                paths.append(path)
-    return paths
+            if Path(path).name.endswith(f"-{artifact_id}.md"):
+                append_path(path)
+    return items
+
+
+def revision_feedback_paths(
+    run_state: dict[str, Any],
+    artifact_id: str,
+    artifact: dict[str, Any] | None,
+) -> list[str]:
+    return [item["path"] for item in revision_feedback_items(run_state, artifact_id, artifact)]
 
 
 def artifact_available_for_context(artifact: dict[str, Any] | None) -> bool:
@@ -240,6 +291,14 @@ def is_execution_context_packet(run_state: dict[str, Any], packet: dict[str, Any
     )
 
 
+def is_review_context_packet(run_state: dict[str, Any], packet: dict[str, Any]) -> bool:
+    return (
+        run_state.get("current_stage") == "review"
+        or packet.get("stage") == "review"
+        or packet.get("target") == "stage.review"
+    )
+
+
 def build_context_inputs(run_state: dict[str, Any], packet: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     artifacts = artifact_index(run_state)
     context_inputs: dict[str, list[dict[str, Any]]] = {
@@ -261,8 +320,8 @@ def build_context_inputs(run_state: dict[str, Any], packet: dict[str, Any]) -> d
         if not artifact_id or output_item.get("current_status") != "rejected":
             continue
         artifact = artifacts.get(str(artifact_id))
-        for index, path in enumerate(revision_feedback_paths(run_state, str(artifact_id), artifact), start=1):
-            append_context_item(context_inputs["required"], feedback_context_item(str(artifact_id), path, index))
+        for index, feedback in enumerate(revision_feedback_items(run_state, str(artifact_id), artifact), start=1):
+            append_context_item(context_inputs["required"], feedback_context_item(str(artifact_id), feedback, index))
 
     if is_execution_context_packet(run_state, packet):
         execution_todo = artifacts.get(EXECUTION_TODO_ARTIFACT_ID)
@@ -325,6 +384,84 @@ def build_context_inputs(run_state: dict[str, Any], packet: dict[str, Any]) -> d
                 ),
             )
 
+    if is_review_context_packet(run_state, packet):
+        for artifact_id, reason in [
+            (
+                IMPLEMENTATION_RESULT_ARTIFACT_ID,
+                "review 阶段主输入；包含真实项目改动、diff 摘要、验证命令和结果证据。",
+            ),
+            (
+                QUICK_DEPLOY_GUIDE_ARTIFACT_ID,
+                "review 阶段必须检查快速部署、服务地址和预览入口是否明确可执行。",
+            ),
+        ]:
+            append_context_item(
+                context_inputs["required"],
+                artifact_context_item(
+                    artifact_id,
+                    artifacts.get(artifact_id),
+                    source_field="review_stage_contract",
+                    reason=reason,
+                ),
+            )
+
+        execution_todo = artifacts.get(EXECUTION_TODO_ARTIFACT_ID)
+        execution_todo_json = artifacts.get(EXECUTION_TODO_JSON_ARTIFACT_ID)
+        if artifact_available_for_context(execution_todo_json):
+            append_context_item(
+                context_inputs["required"],
+                artifact_context_item(
+                    EXECUTION_TODO_JSON_ARTIFACT_ID,
+                    execution_todo_json,
+                    source_field="review_stage_contract",
+                    reason="review 阶段验收主合同；按已确认的执行待办核对实现是否完成。",
+                ),
+            )
+            append_context_item(
+                context_inputs["optional"],
+                artifact_context_item(
+                    EXECUTION_TODO_ARTIFACT_ID,
+                    execution_todo,
+                    source_field="review_stage_markdown_fallback",
+                    reason="仅在 JSON companion 缺失字段、冲突或需要核对人工语义时按需读取。",
+                ),
+            )
+        else:
+            append_context_item(
+                context_inputs["required"],
+                artifact_context_item(
+                    EXECUTION_TODO_ARTIFACT_ID,
+                    execution_todo,
+                    source_field="review_stage_contract_fallback",
+                    reason="execution_todo JSON companion 缺失时，回退读取已人工确认的 Markdown 执行待办。",
+                ),
+            )
+            append_context_item(
+                context_inputs["optional"],
+                artifact_context_item(
+                    EXECUTION_TODO_JSON_ARTIFACT_ID,
+                    execution_todo_json,
+                    source_field="review_stage_missing_companion",
+                    reason="机器可读 companion 缺失或不可用；仅用于确认缺失原因。",
+                ),
+            )
+
+        for artifact_id in [
+            "requirement_confirmation_checklist",
+            "spec",
+            "reuse_decision",
+            "existing_project_analysis",
+        ]:
+            append_context_item(
+                context_inputs["optional"],
+                artifact_context_item(
+                    artifact_id,
+                    artifacts.get(artifact_id),
+                    source_field="review_stage_supplement",
+                    reason="review 阶段默认不全文读取；仅在核对需求边界、方案偏差或风险归因时按需读取。",
+                ),
+            )
+
     append_context_item(
         context_inputs["audit_only"],
         {
@@ -369,6 +506,14 @@ def context_policy_instructions(run_state: dict[str, Any], packet: dict[str, Any
             [
                 "execution_todo 是执行阶段主合同；如果 execution_todo_json 可用，优先读取 JSON companion。",
                 "默认不全文读取 requirement_confirmation / requirement_confirmation_checklist / existing_project_analysis / spec / reuse_decision / execution_todo Markdown；如需核对边界或排查冲突，只能作为 optional/on-demand 读取并说明原因。",
+            ]
+        )
+    if is_review_context_packet(run_state, packet):
+        instructions.extend(
+            [
+                "review 阶段必须读取 implementation_result、quick_deploy_guide 和 execution_todo 合同，核对改动范围、验证证据和快速部署说明。",
+                "review 阶段不修改真实项目代码；只产出 review_report 并等待人工确认。",
+                "需求确认、spec、reuse_decision、existing_project_analysis 默认只作为 optional/on-demand 辅助核对材料。",
             ]
         )
     return instructions
@@ -653,16 +798,28 @@ def build_execution_work_packet(
     run_state: dict[str, Any],
     router_result: dict[str, Any] | None,
 ) -> dict[str, Any]:
-    output_slot = {
-        "artifact_id": "implementation_result",
-        "title": "实现结果",
-        "required": True,
-        "format": "markdown",
-        "review_required": False,
-        "status_on_produce": "done",
-        "description": "真实项目文件改动、实现摘要、验证记录和预览方式。Gateway 会写入 dev-shelf 内部登记文件，真实项目文件路径以 execution_todo_json 和实际项目结构为准。",
-    }
-    output = output_payload(output_slot, "stage.execution", artifact_index(run_state))
+    artifact_index_map = artifact_index(run_state)
+    output_slots = [
+        {
+            "artifact_id": IMPLEMENTATION_RESULT_ARTIFACT_ID,
+            "title": "实现结果",
+            "required": True,
+            "format": "markdown",
+            "review_required": False,
+            "status_on_produce": "done",
+            "description": "真实项目文件改动、git diff 摘要、验证记录。Gateway 会写入 dev-shelf 内部登记文件，真实项目文件路径以 execution_todo_json 和实际项目结构为准。",
+        },
+        {
+            "artifact_id": QUICK_DEPLOY_GUIDE_ARTIFACT_ID,
+            "title": "快速部署文档",
+            "required": True,
+            "format": "markdown",
+            "review_required": False,
+            "status_on_produce": "done",
+            "description": "本轮实现对应的环境搭建、启动/部署步骤、验证入口，以及 pi-agent 明确报告的运行服务地址。",
+        },
+    ]
+    outputs = [output_payload(output_slot, "stage.execution", artifact_index_map) for output_slot in output_slots]
     packet = {
         "packet_version": "1.0",
         "decision_type": "run_manifest",
@@ -678,19 +835,83 @@ def build_execution_work_packet(
             "purpose": "基于已确认的 execution_todo_json 修改真实项目文件，并记录实现与验证结果。",
         },
         "router_result": router_result,
-        "outputs_to_produce": [output],
-        "pending_outputs": [output],
+        "outputs_to_produce": outputs,
+        "pending_outputs": outputs,
         "execution_instructions": [
             "本轮不是生成 dev-shelf 流程文档，而是进入真实项目代码实现。",
             "必须优先读取 `context_inputs.required` 中的 execution_todo_json，并按其中 execution_order 执行。",
             "cwd 必须使用 workspace.project_path。",
             "真实项目读取必须限制在 allowed_read_paths，真实项目写入必须限制在 allowed_write_paths。",
             "不要写 dev-shelf state event，不要编辑 run-state.json。",
-            "完成后在最终回复中列出修改文件、验证方式、预览方式和遗留问题；Gateway 会把最终回复登记为 implementation_result。",
+            "完成后必须产出 quick_deploy_guide，记录环境搭建、快速启动/部署、验证入口和风险。",
+            "如果你在本轮启动了后端或前端服务，必须在最终回复中明确列出服务名称、地址、端口、启动命令和工作目录；Workbench 只展示这类明确报告，不自动猜测预览地址。",
+            "完成后在最终回复中列出测试/验证命令、测试结果、运行服务、未完成事项和风险；Gateway 会结合 git status/diff 生成 implementation_result。",
         ],
     }
     packet.update(workspace_packet_fields(run_state))
-    extend_runtime_write_paths_for_outputs(packet, [output])
+    extend_runtime_write_paths_for_outputs(packet, outputs)
+    return attach_context_fields(packet, run_state)
+
+
+def build_review_work_packet(
+    run_state: dict[str, Any],
+    router_result: dict[str, Any] | None,
+) -> dict[str, Any]:
+    artifact_index_map = artifact_index(run_state)
+    output_slots = [
+        {
+            "artifact_id": REVIEW_REPORT_ARTIFACT_ID,
+            "title": "复查报告",
+            "required": True,
+            "format": "markdown",
+            "review_required": True,
+            "status_on_produce": "draft",
+            "stage": "review",
+            "description": "基于 implementation_result、quick_deploy_guide 和 execution_todo 合同复查实现结果，列出通过项、风险项、需返工项、验证证据和建议下一步。",
+        },
+    ]
+    outputs = [output_payload(output_slot, "stage.review", artifact_index_map) for output_slot in output_slots]
+    pending_outputs = [item for item in outputs if not output_is_complete(item)]
+    packet = {
+        "packet_version": "1.0",
+        "decision_type": "run_manifest",
+        "ready": True,
+        "run_id": run_state.get("run_id"),
+        "current_stage": run_state.get("current_stage"),
+        "run_status": run_state.get("status"),
+        "target": "stage.review",
+        "stage": "review",
+        "manifest": {
+            "id": "stage.review",
+            "name": "复查阶段",
+            "purpose": "基于实现结果和部署说明复查执行质量，产出可人工确认的复查报告。",
+        },
+        "router_result": router_result,
+        "outputs_to_produce": outputs,
+        "pending_outputs": pending_outputs,
+        "human_gate": {
+            "required": True,
+            "label": "复查报告人工确认",
+            "before_exit": "completed",
+        },
+        "stop_after_outputs": bool(pending_outputs),
+        "execution_instructions": [
+            "本轮是复查，不是继续代码实现。",
+            "必须读取 `context_inputs.required` 中的 implementation_result、quick_deploy_guide 和 execution_todo 合同。",
+            "核对 implementation_result 中的改动范围、git diff 摘要、验证命令和结果；证据缺失时必须明确标为风险或需返工，不得假装已验证。",
+            "核对 quick_deploy_guide 中的环境搭建、快速启动/部署步骤、服务地址、端口、工作目录和预览入口是否足够让用户直接执行。",
+            "按 execution_todo_json 的任务、验收标准和允许写入范围逐项检查实现是否覆盖。",
+            "review_report 必须包含：结论、通过项、风险项、需返工项、验证证据、快速部署检查、建议下一步。",
+            "不修改真实项目代码，不启动新的实现任务，不编辑 run-state.json。",
+            "完成 review_report 后，用对应的 `state_event_on_draft` 交给 state updater 写回 draft，并停止等待人工确认。",
+        ],
+    }
+    packet.update(workspace_packet_fields(run_state))
+    runtime = packet.get("agent_runtime_contract")
+    if isinstance(runtime, dict):
+        runtime["can_modify_project_code"] = False
+        runtime["allowed_write_paths"] = []
+    extend_runtime_write_paths_for_outputs(packet, pending_outputs)
     return attach_context_fields(packet, run_state)
 
 
@@ -787,6 +1008,14 @@ def build_packet(
     ):
         return build_execution_work_packet(run_state, router_result)
 
+    if (
+        target == "stage.review"
+        and router_result
+        and router_result.get("decision_type") == "run_manifest"
+        and run_state.get("current_stage") == "review"
+    ):
+        return build_review_work_packet(run_state, router_result)
+
     if target.startswith("stage."):
         return build_stage_packet(run_state, target, router_result)
 
@@ -870,6 +1099,14 @@ def compact_hard_instructions(packet: dict[str, Any]) -> list[str]:
     if {EXECUTION_TODO_ARTIFACT_ID, EXECUTION_TODO_JSON_ARTIFACT_ID} & required_artifact_ids:
         instructions.append(
             "execution 阶段以 execution_todo 合同为准；优先读取 JSON companion，requirements/spec/reuse 等材料默认只在核对边界或排查冲突时按需读取。"
+        )
+    if packet.get("target") == "stage.review" or REVIEW_REPORT_ARTIFACT_ID in {
+        item.get("artifact_id")
+        for item in pending_output_items(packet)
+        if isinstance(item, dict)
+    }:
+        instructions.append(
+            "review 阶段只生成复查报告；核对实现证据和部署说明，不修改真实项目代码。"
         )
 
     outputs = pending_output_items(packet)

@@ -30,6 +30,10 @@
     "project_name": {
       "type": "string"
     },
+    "project_slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9_-]+$"
+    },
     "request_summary": {
       "type": "string"
     },
@@ -418,9 +422,182 @@
           },
           "default": []
         },
+        "feedback_records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/artifactFeedback"
+          },
+          "default": []
+        },
+        "current_revision_id": {
+          "type": "string",
+          "pattern": "^rev_[0-9]{4}$"
+        },
+        "revisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/artifactRevision"
+          },
+          "default": []
+        },
         "updated_at": {
           "type": "string",
           "format": "date-time"
+        }
+      }
+    },
+    "artifactRevision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision_id",
+        "status",
+        "created_at"
+      ],
+      "properties": {
+        "revision_id": {
+          "type": "string",
+          "pattern": "^rev_[0-9]{4}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "in_review",
+            "approved",
+            "rejected",
+            "done"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "produced_by": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$"
+        },
+        "feedback_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "generated_from_feedback_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "generated_from_feedback_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^fb_[a-z0-9_-]+$"
+          },
+          "default": []
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_by": {
+          "type": "string",
+          "enum": [
+            "human",
+            "ai",
+            "system"
+          ]
+        },
+        "approved_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "approved_by": {
+          "type": "string",
+          "enum": [
+            "human",
+            "ai",
+            "system"
+          ]
+        },
+        "rejected_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "rejected_by": {
+          "type": "string",
+          "enum": [
+            "human",
+            "ai",
+            "system"
+          ]
+        },
+        "rejection_note": {
+          "type": "string"
+        }
+      }
+    },
+    "artifactFeedback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "feedback_id",
+        "target_revision_id",
+        "path",
+        "status",
+        "created_at",
+        "created_by"
+      ],
+      "properties": {
+        "feedback_id": {
+          "type": "string",
+          "pattern": "^fb_[a-z0-9_-]+$"
+        },
+        "target_revision_id": {
+          "type": "string",
+          "pattern": "^rev_[0-9]{4}$"
+        },
+        "path": {
+          "type": "string"
+        },
+        "artifact_path": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "applied"
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "created_by": {
+          "type": "string",
+          "enum": [
+            "human",
+            "ai",
+            "system"
+          ]
+        },
+        "used_by_revision_id": {
+          "type": "string",
+          "pattern": "^rev_[0-9]{4}$"
+        },
+        "used_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "note": {
+          "type": "string"
         }
       }
     },

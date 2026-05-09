@@ -156,6 +156,7 @@ class WorkspaceContractTests(unittest.TestCase):
             project_path = Path(tempdir) / "demo-app"
             args = argparse.Namespace(
                 project_name="workspace-demo",
+                project_slug="workspace_demo_custom",
                 request_summary="验证 workspace 初始化。",
                 requirement_draft="docs/demo/requirement-draft.md",
                 requirement_confirmation="docs/demo/requirement-confirmation.md",
@@ -179,6 +180,7 @@ class WorkspaceContractTests(unittest.TestCase):
             state = init_run.build_run_state(args)
 
         self.assertEqual(state["workspace"]["project_path"], str(project_path.resolve(strict=False)))
+        self.assertEqual(state["project_slug"], "workspace_demo_custom")
         self.assertEqual(state["workspace"]["confirmation_status"], "unconfirmed")
         self.assertEqual(state["status"], "awaiting_human")
         self.assertNotIn("implementation_plan", {artifact["artifact_id"] for artifact in state["artifacts"]})
@@ -216,6 +218,101 @@ class WorkspaceContractTests(unittest.TestCase):
             state = init_run.build_run_state(args)
 
         self.assertIn("implementation_plan", {artifact["artifact_id"] for artifact in state["artifacts"]})
+
+    def test_artifact_status_events_track_revision_history_and_feedback(self) -> None:
+        state = base_state(ROOT)
+        state["artifacts"] = [
+            {
+                "artifact_id": "spec",
+                "title": "项目 spec",
+                "status": "missing",
+            }
+        ]
+
+        state = updater.apply_event(
+            state,
+            {
+                "schema_version": "1.0",
+                "event_type": "artifact_status_changed",
+                "actor": "ai",
+                "at": "2026-04-29T00:00:00Z",
+                "artifact_id": "spec",
+                "artifact_status": "draft",
+                "path": "docs/demo/spec.md",
+                "produced_by": "template.spec",
+            },
+        )
+        state = updater.apply_event(
+            state,
+            {
+                "schema_version": "1.0",
+                "event_type": "artifact_status_changed",
+                "actor": "human",
+                "at": "2026-04-29T00:01:00Z",
+                "artifact_id": "spec",
+                "artifact_status": "rejected",
+                "path": "docs/demo/spec.md",
+                "feedback_path": "runs/run_demo/artifacts/workbench-feedback/spec-feedback.md",
+                "note": "需要修改。",
+            },
+        )
+        state = updater.apply_event(
+            state,
+            {
+                "schema_version": "1.0",
+                "event_type": "artifact_status_changed",
+                "actor": "ai",
+                "at": "2026-04-29T00:02:00Z",
+                "artifact_id": "spec",
+                "artifact_status": "draft",
+                "path": "docs/demo/spec-v2.md",
+                "produced_by": "template.spec",
+            },
+        )
+
+        artifact = state["artifacts"][0]
+        self.assertEqual(artifact["current_revision_id"], "rev_0002")
+        self.assertEqual(artifact["revision_feedback_paths"], ["runs/run_demo/artifacts/workbench-feedback/spec-feedback.md"])
+        self.assertEqual([item["revision_id"] for item in artifact["revisions"]], ["rev_0001", "rev_0002"])
+        self.assertEqual(artifact["revisions"][0]["status"], "rejected")
+        self.assertEqual(artifact["revisions"][0]["feedback_paths"], ["runs/run_demo/artifacts/workbench-feedback/spec-feedback.md"])
+        self.assertEqual(artifact["revisions"][1]["path"], "docs/demo/spec-v2.md")
+        self.assertEqual(artifact["feedback_records"][0]["feedback_id"], "fb_0001")
+        self.assertEqual(artifact["feedback_records"][0]["target_revision_id"], "rev_0001")
+        self.assertEqual(artifact["feedback_records"][0]["status"], "applied")
+        self.assertEqual(artifact["feedback_records"][0]["used_by_revision_id"], "rev_0002")
+        self.assertEqual(
+            artifact["revisions"][1]["generated_from_feedback_paths"],
+            ["runs/run_demo/artifacts/workbench-feedback/spec-feedback.md"],
+        )
+        self.assertEqual(artifact["revisions"][1]["generated_from_feedback_ids"], ["fb_0001"])
+
+    def test_review_report_draft_creates_completion_confirmation_gate(self) -> None:
+        state = base_state(ROOT)
+        state["requires_existing_project_analysis"] = False
+        state["current_stage"] = "review"
+        state["status"] = "in_progress"
+        state["human_gates"] = []
+
+        updated = updater.apply_event(
+            state,
+            {
+                "schema_version": "1.0",
+                "event_type": "artifact_status_changed",
+                "actor": "ai",
+                "artifact_id": "review_report",
+                "artifact_status": "draft",
+                "title": "复查报告",
+                "path": "docs/demo/review-report.md",
+                "produced_by": "stage.review",
+            },
+        )
+
+        gate = next(gate for gate in updated["human_gates"] if gate["gate_id"] == "review_report_approval")
+        self.assertEqual(updated["status"], "awaiting_human")
+        self.assertEqual(gate["status"], "pending")
+        self.assertEqual(gate["required_for_stage"], "completed")
+        self.assertEqual(gate["label"], "复查报告人工确认")
 
     def test_router_blocks_existing_project_analysis_until_workspace_confirmed(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:

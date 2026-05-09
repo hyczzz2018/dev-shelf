@@ -3,6 +3,8 @@ from __future__ import annotations
 import importlib.util
 import io
 import json
+import shutil
+import subprocess
 import sys
 import tempfile
 import textwrap
@@ -589,7 +591,10 @@ class GatewayCandidateApplyTests(unittest.TestCase):
         self.assertEqual(packet_name, "0002-execution-packet.json")
         self.assertEqual(next_packet["decision_type"], "run_manifest")
         self.assertEqual(next_packet["target"], "stage.execution")
-        self.assertEqual(next_packet["pending_outputs"][0]["artifact_id"], "implementation_result")
+        self.assertEqual(
+            [item["artifact_id"] for item in next_packet["pending_outputs"]],
+            ["implementation_result", "quick_deploy_guide"],
+        )
 
     def test_continue_enter_stage_rejects_non_enter_stage_packet(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
@@ -687,6 +692,59 @@ class WorkbenchStreamEventTests(unittest.TestCase):
         events = workbench_stream_event.normalize_runtime_event(event)
 
         self.assertEqual(events, [])
+
+    def test_workbench_stream_event_normalizes_assistant_error_message(self) -> None:
+        event = {
+            "ts": "2026-04-25T00:00:00Z",
+            "run_id": "run_demo",
+            "gateway_session_id": "session-demo",
+            "pi_session_id": "pi-demo",
+            "stream": "runtime",
+            "kind": "text",
+            "sequence": 14,
+            "raw": {
+                "role": "assistant",
+                "content": [],
+                "stopReason": "error",
+                "errorMessage": "Connection error.",
+            },
+        }
+
+        events = workbench_stream_event.normalize_runtime_event(event)
+
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["event_type"], "error")
+        self.assertEqual(events[0]["payload"]["message"], "Connection error.")
+        self.assertEqual(events[0]["payload"]["stop_reason"], "error")
+        self.assertEqual(events[0]["payload"]["source"], "assistant")
+
+    def test_workbench_stream_event_normalizes_running_service(self) -> None:
+        event = {
+            "ts": "2026-04-25T00:00:00Z",
+            "run_id": "run_demo",
+            "gateway_session_id": "session-demo",
+            "pi_session_id": "pi-demo",
+            "stream": "runtime",
+            "kind": "text",
+            "sequence": 15,
+            "raw": {
+                "type": "service_started",
+                "service_name": "前端服务",
+                "url": "http://127.0.0.1:4173/",
+                "command": "npm run dev",
+                "cwd": "/tmp/demo",
+            },
+        }
+
+        events = workbench_stream_event.normalize_runtime_event(event)
+
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["event_type"], "running_service")
+        self.assertEqual(events[0]["payload"]["service_name"], "前端服务")
+        self.assertEqual(events[0]["payload"]["url"], "http://127.0.0.1:4173/")
+        self.assertEqual(events[0]["payload"]["port"], 4173)
+        self.assertEqual(events[0]["payload"]["command"], "npm run dev")
+        self.assertEqual(events[0]["payload"]["cwd"], "/tmp/demo")
 
     def test_workbench_stream_event_normalizes_tool_result_and_file_write(self) -> None:
         event = {
@@ -841,11 +899,56 @@ class WorkbenchStreamEventTests(unittest.TestCase):
 
 
 class GatewayTests(unittest.TestCase):
-    def test_start_project_rejects_duplicate_project_slug_docs_dir(self) -> None:
+    def test_start_project_scopes_docs_by_run_id_when_project_slug_docs_dir_exists(self) -> None:
         module = load_start_project_module()
         with tempfile.TemporaryDirectory() as tempdir:
             root = Path(tempdir)
             (root / "docs" / "hello_world").mkdir(parents=True)
+            old_artifact = root / "docs" / "hello_world" / "requirement-draft.md"
+            old_artifact.write_text("old requirement", encoding="utf-8")
+            intake = {
+                "schema_version": "1.0",
+                "project_name": "Hello World",
+                "project_slug": "hello_world",
+                "request_summary": "demo",
+                "requirement_draft": "new requirement",
+                "task_type": "feature",
+                "task_type_status": "confirmed",
+            }
+
+            result = module.start_project(intake, root, run_id="run_hello_world_new")
+            state = json.loads((root / "runs" / "run_hello_world_new" / "run-state.json").read_text(encoding="utf-8"))
+            artifacts = {item["artifact_id"]: item for item in state["artifacts"]}
+
+            self.assertEqual(old_artifact.read_text(encoding="utf-8"), "old requirement")
+            self.assertEqual(result["docs_dir"], str(root / "docs" / "hello_world" / "run_hello_world_new"))
+            requirement_draft = next(item for item in state["artifacts"] if item["artifact_id"] == "requirement_draft")
+            self.assertEqual(requirement_draft["path"], str(root / "docs" / "hello_world" / "run_hello_world_new" / "requirement-draft.md"))
+            self.assertIn("new requirement", Path(requirement_draft["path"]).read_text(encoding="utf-8"))
+            self.assertEqual(
+                module.executor.artifact_output_path("requirement_confirmation_checklist", artifacts),
+                str(root / "docs" / "hello_world" / "run_hello_world_new" / "requirement-confirmation.md"),
+            )
+
+    def test_start_project_allows_duplicate_project_slug_from_existing_run_state(self) -> None:
+        module = load_start_project_module()
+        with tempfile.TemporaryDirectory() as tempdir:
+            root = Path(tempdir)
+            run_dir = root / "runs" / "run_old_demo"
+            run_dir.mkdir(parents=True)
+            (run_dir / "run-state.json").write_text(
+                json.dumps(
+                    {
+                        "schema_version": "1.0",
+                        "run_id": "run_old_demo",
+                        "project_name": "Different Name",
+                        "project_slug": "hello_world",
+                    },
+                    ensure_ascii=False,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
             intake = {
                 "schema_version": "1.0",
                 "project_name": "Hello World",
@@ -854,10 +957,10 @@ class GatewayTests(unittest.TestCase):
                 "requirement_draft": "demo requirement",
             }
 
-            with self.assertRaises(module.StartProjectError) as exc:
-                module.start_project(intake, root, run_id=None)
+            result = module.start_project(intake, root, run_id="run_hello_world_next")
 
-        self.assertIn("已存在文档目录", str(exc.exception))
+        self.assertEqual(result["run_id"], "run_hello_world_next")
+        self.assertEqual(result["docs_dir"], str(root / "docs" / "hello_world" / "run_hello_world_next"))
 
     def test_prompt_includes_context_policy_inputs(self) -> None:
         packet = packet_fixture(ROOT)
@@ -1102,6 +1205,48 @@ class GatewayTests(unittest.TestCase):
         self.assertEqual(candidates.summary["candidate_count"], 0)
         self.assertEqual(candidates.skipped[0].reason, "not_produced")
 
+    def test_execution_evidence_records_missing_git_repository(self) -> None:
+        with tempfile.TemporaryDirectory() as tempdir:
+            root = Path(tempdir)
+            project_path = root / "project"
+            project_path.mkdir(parents=True)
+            packet = packet_fixture(project_path)
+
+            evidence = artifact_result.collect_execution_evidence(packet, final_reply="未运行测试。")
+            markdown = "\n".join(artifact_result.render_execution_evidence_markdown(evidence))
+
+        self.assertEqual(evidence["status"], "no_git_repository")
+        self.assertEqual(evidence["verification"]["status"], "reported_not_run")
+        self.assertIn("证据缺失", markdown)
+        self.assertIn("未运行测试", markdown)
+
+    def test_execution_evidence_records_git_changed_files_and_diff_stat(self) -> None:
+        if shutil.which("git") is None:
+            self.skipTest("git is not available")
+        with tempfile.TemporaryDirectory() as tempdir:
+            root = Path(tempdir)
+            project_path = root / "project"
+            project_path.mkdir(parents=True)
+            subprocess.run(["git", "init"], cwd=project_path, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            source_path = project_path / "src" / "main.py"
+            source_path.parent.mkdir()
+            source_path.write_text("print('hello')\n", encoding="utf-8")
+            subprocess.run(["git", "add", "src/main.py"], cwd=project_path, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            packet = packet_fixture(project_path)
+
+            evidence = artifact_result.collect_execution_evidence(
+                packet,
+                final_reply="验证命令：python -m pytest tests\n结果：测试通过。",
+            )
+            markdown = "\n".join(artifact_result.render_execution_evidence_markdown(evidence))
+
+        self.assertEqual(evidence["status"], "collected")
+        self.assertEqual(evidence["changed_files"][0]["path"], "src/main.py")
+        self.assertIn("src/main.py", evidence["git"]["cached_diff_stat"])
+        self.assertIn("python -m pytest tests", evidence["verification"]["commands"])
+        self.assertIn("src/main.py", markdown)
+        self.assertIn("测试通过", markdown)
+
     def test_event_candidate_builder_generates_only_safe_produced_events(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
             root = Path(tempdir)
@@ -1333,14 +1478,19 @@ class GatewayTests(unittest.TestCase):
             project_path = root / "project"
             project_path.mkdir(parents=True)
             output_path = root / "docs" / "demo" / "implementation-result.md"
+            quick_output_path = root / "docs" / "demo" / "quick-deploy-guide.md"
             run_dir = root / "runs" / "run_demo"
             run_dir.mkdir(parents=True)
             packet = packet_fixture(project_path)
             add_output(packet, output_path, artifact_id="implementation_result")
-            packet["outputs_to_produce"][0]["review_required"] = False
-            packet["outputs_to_produce"][0]["status_on_produce"] = "done"
-            packet["outputs_to_produce"][0]["state_event_on_draft"]["artifact_status"] = "done"
-            packet["outputs_to_produce"][0]["state_event_on_draft"]["produced_by"] = "stage.execution"
+            implementation_output = packet["outputs_to_produce"][0]
+            add_output(packet, quick_output_path, artifact_id="quick_deploy_guide")
+            packet["outputs_to_produce"].insert(0, implementation_output)
+            for output in packet["outputs_to_produce"]:
+                output["review_required"] = False
+                output["status_on_produce"] = "done"
+                output["state_event_on_draft"]["artifact_status"] = "done"
+                output["state_event_on_draft"]["produced_by"] = "stage.execution"
             write_packet(run_dir, 1, packet)
             mock_pi = root / "mock_pi_normal.py"
             write_mock_pi(mock_pi, mode="normal")
@@ -1361,15 +1511,25 @@ class GatewayTests(unittest.TestCase):
             gateway_result = json.loads((runtime_dir / "gateway-result.json").read_text(encoding="utf-8"))
             event_candidates = json.loads((runtime_dir / "gateway-event-candidates.json").read_text(encoding="utf-8"))
             implementation_result = output_path.read_text(encoding="utf-8")
+            quick_deploy_guide = quick_output_path.read_text(encoding="utf-8")
 
-        self.assertEqual(metadata["artifact_result_summary"]["produced_count"], 1)
-        self.assertEqual(metadata["event_candidate_summary"]["candidate_count"], 1)
-        self.assertEqual(metadata["materialized_output_paths"], [str(output_path)])
+        self.assertEqual(metadata["artifact_result_summary"]["produced_count"], 2)
+        self.assertEqual(metadata["event_candidate_summary"]["candidate_count"], 2)
+        self.assertEqual(metadata["materialized_output_paths"], [str(output_path), str(quick_output_path)])
         self.assertTrue(gateway_result["outputs"][0]["produced"])
         self.assertEqual(gateway_result["outputs"][0]["artifact_id"], "implementation_result")
+        self.assertTrue(gateway_result["outputs"][1]["produced"])
+        self.assertEqual(gateway_result["outputs"][1]["artifact_id"], "quick_deploy_guide")
+        self.assertEqual(gateway_result["execution_evidence"]["status"], "no_git_repository")
+        self.assertEqual(gateway_result["summary"]["execution_evidence_status"], "no_git_repository")
         self.assertEqual(event_candidates["candidates"][0]["event"]["artifact_status"], "done")
         self.assertEqual(event_candidates["candidates"][0]["event"]["path"], str(output_path))
+        self.assertIn("可验证证据", implementation_result)
+        self.assertIn("证据缺失", implementation_result)
         self.assertIn("hello from mock", implementation_result)
+        self.assertIn("快速部署文档", quick_deploy_guide)
+        self.assertIn("本轮运行服务", quick_deploy_guide)
+        self.assertIn("hello from mock", quick_deploy_guide)
 
     def test_implementation_result_ignores_prompt_context_snapshots(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:

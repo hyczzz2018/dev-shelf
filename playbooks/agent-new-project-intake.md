@@ -83,7 +83,7 @@ python3 scripts/dev_shelf_start_project.py --intake /tmp/dev-shelf-intake.json -
 
 This creates:
 
-- `docs/<project_slug>/requirement-draft.md`
+- `docs/<project_slug>/<run_id>/requirement-draft.md`
 - `runs/<run_id>/run-state.json`
 - `runs/<run_id>/packets/0001-execution-packet.json`
 - `runs/<run_id>/packets/0001-execution-packet.md`

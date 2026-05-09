@@ -45,6 +45,10 @@ CONFIRMATION_GATES = {
         "label": "执行待办人工确认",
         "required_for_stage": "execution",
     },
+    "review_report": {
+        "label": "复查报告人工确认",
+        "required_for_stage": "completed",
+    },
 }
 HISTORY_ACTIONS = {
     "artifact_status_changed": {
@@ -112,6 +116,180 @@ def artifact_index(state: dict[str, Any]) -> dict[str, int]:
         for index, item in enumerate(state.get("artifacts", []))
         if isinstance(item, dict) and "artifact_id" in item
     }
+
+
+def artifact_revisions(artifact: dict[str, Any]) -> list[dict[str, Any]]:
+    revisions = artifact.setdefault("revisions", [])
+    if not isinstance(revisions, list):
+        revisions = []
+        artifact["revisions"] = revisions
+    return revisions
+
+
+def artifact_feedback_records(artifact: dict[str, Any]) -> list[dict[str, Any]]:
+    records = artifact.setdefault("feedback_records", [])
+    if not isinstance(records, list):
+        records = []
+        artifact["feedback_records"] = records
+    return records
+
+
+def next_artifact_revision_id(artifact: dict[str, Any]) -> str:
+    return f"rev_{len(artifact_revisions(artifact)) + 1:04d}"
+
+
+def next_artifact_feedback_id(artifact: dict[str, Any]) -> str:
+    return f"fb_{len(artifact_feedback_records(artifact)) + 1:04d}"
+
+
+def find_artifact_revision(artifact: dict[str, Any], revision_id: str | None) -> dict[str, Any] | None:
+    if not revision_id:
+        return None
+    for revision in artifact_revisions(artifact):
+        if isinstance(revision, dict) and revision.get("revision_id") == revision_id:
+            return revision
+    return None
+
+
+def current_artifact_revision(artifact: dict[str, Any]) -> dict[str, Any] | None:
+    revision = find_artifact_revision(artifact, artifact.get("current_revision_id"))
+    if revision is not None:
+        return revision
+    revisions = [item for item in artifact_revisions(artifact) if isinstance(item, dict)]
+    return revisions[-1] if revisions else None
+
+
+def pending_artifact_feedback_records(artifact: dict[str, Any]) -> list[dict[str, Any]]:
+    return [
+        item
+        for item in artifact_feedback_records(artifact)
+        if isinstance(item, dict) and item.get("status") == "pending" and item.get("path")
+    ]
+
+
+def record_artifact_feedback(
+    artifact: dict[str, Any],
+    event: dict[str, Any],
+    revision: dict[str, Any],
+    *,
+    at: str,
+) -> None:
+    feedback_path = event.get("feedback_path")
+    if not feedback_path:
+        return
+
+    records = artifact_feedback_records(artifact)
+    record = next(
+        (item for item in records if isinstance(item, dict) and item.get("path") == feedback_path),
+        None,
+    )
+    if record is None:
+        record = {
+            "feedback_id": event.get("feedback_id") or next_artifact_feedback_id(artifact),
+            "target_revision_id": revision["revision_id"],
+            "path": feedback_path,
+            "status": "pending",
+            "created_at": event.get("at") or at,
+            "created_by": event["actor"],
+        }
+        records.append(record)
+    else:
+        record.setdefault("feedback_id", event.get("feedback_id") or next_artifact_feedback_id(artifact))
+        record["target_revision_id"] = revision["revision_id"]
+        record["status"] = "pending"
+        record.setdefault("created_at", event.get("at") or at)
+        record.setdefault("created_by", event["actor"])
+    if revision.get("path"):
+        record["artifact_path"] = revision["path"]
+    if event.get("note"):
+        record["note"] = event["note"]
+
+
+def should_start_artifact_revision(
+    artifact: dict[str, Any],
+    *,
+    artifact_status: str,
+    path: str | None,
+) -> bool:
+    if artifact_status not in {"draft", "in_review", "done"}:
+        return False
+    revision = current_artifact_revision(artifact)
+    if revision is None:
+        return True
+    if revision.get("status") == "rejected":
+        return True
+    if path and revision.get("path") and revision.get("path") != path:
+        return True
+    return False
+
+
+def upsert_artifact_revision(
+    artifact: dict[str, Any],
+    event: dict[str, Any],
+    *,
+    artifact_status: str,
+    at: str,
+) -> None:
+    if artifact_status == "missing":
+        return
+
+    path = event.get("path") or artifact.get("path")
+    revision_id = event.get("artifact_revision_id")
+    revision = find_artifact_revision(artifact, revision_id)
+    started_new_revision = False
+    if revision is None and (revision_id or should_start_artifact_revision(artifact, artifact_status=artifact_status, path=path)):
+        revision = {
+            "revision_id": revision_id or next_artifact_revision_id(artifact),
+            "status": artifact_status,
+            "created_at": at,
+        }
+        artifact_revisions(artifact).append(revision)
+        started_new_revision = True
+    elif revision is None:
+        revision = current_artifact_revision(artifact)
+    if revision is None:
+        revision = {
+            "revision_id": next_artifact_revision_id(artifact),
+            "status": artifact_status,
+            "created_at": at,
+        }
+        artifact_revisions(artifact).append(revision)
+        started_new_revision = True
+
+    revision["status"] = artifact_status
+    revision["updated_at"] = at
+    revision["updated_by"] = event["actor"]
+    if path:
+        revision["path"] = path
+    if event.get("produced_by"):
+        revision["produced_by"] = event["produced_by"]
+    if event.get("feedback_path"):
+        feedback_paths = revision.setdefault("feedback_paths", [])
+        if event["feedback_path"] not in feedback_paths:
+            feedback_paths.append(event["feedback_path"])
+        record_artifact_feedback(artifact, event, revision, at=at)
+    if started_new_revision and artifact_status in {"draft", "in_review", "done"}:
+        pending_feedback = pending_artifact_feedback_records(artifact)
+        if pending_feedback:
+            feedback_paths = [item["path"] for item in pending_feedback]
+            feedback_ids = [item["feedback_id"] for item in pending_feedback if item.get("feedback_id")]
+            revision["generated_from_feedback_paths"] = feedback_paths
+            if feedback_ids:
+                revision["generated_from_feedback_ids"] = feedback_ids
+            for record in pending_feedback:
+                record["status"] = "applied"
+                record["used_by_revision_id"] = revision["revision_id"]
+                record["used_at"] = at
+    if artifact_status == "approved":
+        revision["approved_at"] = at
+        revision["approved_by"] = event["actor"]
+    if artifact_status == "rejected":
+        revision["rejected_at"] = at
+        revision["rejected_by"] = event["actor"]
+        if event.get("note"):
+            revision["rejection_note"] = event["note"]
+
+    artifact["current_revision_id"] = revision["revision_id"]
 
 
 def gate_index(state: dict[str, Any]) -> dict[str, int]:
@@ -352,6 +530,12 @@ def update_artifact_status(state: dict[str, Any], event: dict[str, Any], at: str
         feedback_paths = artifact.setdefault("revision_feedback_paths", [])
         if event["feedback_path"] not in feedback_paths:
             feedback_paths.append(event["feedback_path"])
+    upsert_artifact_revision(
+        artifact,
+        event,
+        artifact_status=artifact_status,
+        at=artifact["updated_at"],
+    )
 
     gate_touched = sync_artifact_confirmation_gate(
         state,

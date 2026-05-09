@@ -19,10 +19,11 @@
 | `spec` | `reuse_decision` 和后续阶段 |
 | `reuse_decision` | `implementation_planning` 和后续阶段 |
 | `execution_todo` | `execution`、代码修改和后续阶段 |
+| `review_report` | `completed` |
 
 如果产物状态是 `draft` 或 `in_review`，router 必须返回 `wait_for_human`。如果产物状态不是 `approved` 或 `done`，router 不允许进入受保护阶段。
 
-`execution_todo_json` 是 `execution_todo` 的机器可读 companion，不新增人工确认门禁；它必须跟随已确认的 Markdown 待办，不得反过来覆盖人工确认结果。
+`execution_todo_json` 是 `execution_todo` 的机器可读 companion，不新增人工确认门禁；它必须跟随已确认的 Markdown 待办，不得反过来覆盖人工确认结果。`implementation_result` 和 `quick_deploy_guide` 是 execution 阶段登记结果，不新增人工确认门禁；进入 `completed` 前必须由 review 阶段生成 `review_report`，并经人工确认。
 
 workspace 是独立门禁，不是普通 artifact。它记录在 `run-state.workspace` 中，至少包含 `project_path`、`allowed_read_paths`、`allowed_write_paths` 和 `confirmation_status`。workspace 未确认时不能读取或写入真实项目；workspace 已确认也不代表可以写代码，进入代码实现仍必须等待 `execution_todo` 人工确认。
 

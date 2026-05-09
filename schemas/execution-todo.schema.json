@@ -105,6 +105,59 @@
           ],
           "default": "pending"
         },
+        "evidence": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        },
+        "changed_files": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        },
+        "verification": {
+          "type": "object",
+          "additionalProperties": false,
+          "default": {},
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "not_started",
+                "not_run",
+                "passed",
+                "failed",
+                "partial",
+                "unknown"
+              ]
+            },
+            "commands": {
+              "type": "array",
+              "default": [],
+              "items": {
+                "type": "string"
+              }
+            },
+            "results": {
+              "type": "array",
+              "default": [],
+              "items": {
+                "type": "string"
+              }
+            },
+            "notes": {
+              "type": "array",
+              "default": [],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
         "target_paths": {
           "type": "array",
           "default": [],

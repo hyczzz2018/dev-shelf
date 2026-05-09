@@ -136,6 +136,50 @@ class ContextPolicyPacketTests(unittest.TestCase):
         self.assertEqual(feedback_items[0]["target_artifact_id"], "requirement_confirmation_checklist")
         self.assertIn("20260428000100-requirement_confirmation_checklist.md", feedback_items[0]["path"])
 
+    def test_structured_feedback_record_is_required_context(self) -> None:
+        manifests = manifest_index()
+        state = base_state()
+        state["current_stage"] = "requirements_drafting"
+        state["selected_units"] = ["template.requirement-confirmation-checklist"]
+        state["artifacts"] = [
+            {
+                "artifact_id": "requirement_draft",
+                "title": "需求拟定结果",
+                "status": "draft",
+                "path": "docs/demo/requirement-draft.md",
+            },
+            {
+                "artifact_id": "requirement_confirmation_checklist",
+                "title": "需求确认清单",
+                "status": "rejected",
+                "path": "docs/demo/requirement-confirmation.md",
+                "feedback_records": [
+                    {
+                        "feedback_id": "fb_0001",
+                        "target_revision_id": "rev_0001",
+                        "path": "runs/run_context_demo/artifacts/workbench-feedback/20260428000100-requirement_confirmation_checklist.md",
+                        "status": "pending",
+                        "created_at": "2026-04-28T00:01:00Z",
+                        "created_by": "human",
+                    }
+                ],
+            },
+        ]
+
+        packet = executor.build_manifest_packet(
+            state,
+            manifests["template.requirement-confirmation-checklist"],
+            {"decision_type": "run_manifest", "target": "template.requirement-confirmation-checklist"},
+        )
+
+        feedback_items = [
+            item for item in packet["context_inputs"]["required"] if item.get("kind") == "feedback"
+        ]
+        self.assertEqual(len(feedback_items), 1)
+        self.assertEqual(feedback_items[0]["feedback_id"], "fb_0001")
+        self.assertEqual(feedback_items[0]["target_revision_id"], "rev_0001")
+        self.assertEqual(feedback_items[0]["created_at"], "2026-04-28T00:01:00Z")
+
     def test_manifest_packet_has_context_policy_and_derived_inputs(self) -> None:
         manifests = manifest_index()
         state = base_state()
@@ -287,7 +331,6 @@ class ContextPolicyPacketTests(unittest.TestCase):
         self.assertIn("existing_project_analysis", context_artifact_ids(packet, "optional"))
         self.assertIn("spec", context_artifact_ids(packet, "optional"))
         self.assertIn("reuse_decision", context_artifact_ids(packet, "optional"))
-
         instructions = "\n".join(packet["execution_instructions"])
         self.assertIn("优先读取 JSON companion", instructions)
         self.assertIn("默认不全文读取 requirement_confirmation", instructions)
@@ -325,6 +368,72 @@ class ContextPolicyPacketTests(unittest.TestCase):
 
         self.assertIn("execution_todo", context_artifact_ids(packet, "required"))
         self.assertIn("execution_todo_json", context_artifact_ids(packet, "optional"))
+
+    def test_review_stage_packet_uses_execution_evidence_as_required_context(self) -> None:
+        state = base_state()
+        state["current_stage"] = "review"
+        state["status"] = "in_progress"
+        state["workspace"] = {
+            "kind": "existing_project",
+            "project_path": str(ROOT),
+            "existing_project_path": str(ROOT),
+            "allowed_read_paths": [str(ROOT)],
+            "allowed_write_paths": [str(ROOT / "scripts")],
+            "confirmation_status": "confirmed",
+        }
+        for artifact in state["artifacts"]:
+            if artifact["artifact_id"] == "spec":
+                artifact["status"] = "approved"
+                artifact["path"] = "docs/demo/spec.md"
+            if artifact["artifact_id"] == "reuse_decision":
+                artifact["status"] = "approved"
+                artifact["path"] = "docs/demo/reuse-decision.md"
+            if artifact["artifact_id"] == "execution_todo":
+                artifact["status"] = "approved"
+                artifact["path"] = "docs/demo/execution-todo.md"
+            if artifact["artifact_id"] == "execution_todo_json":
+                artifact["status"] = "done"
+                artifact["path"] = "docs/demo/execution-todo.json"
+        state["artifacts"].extend(
+            [
+                {
+                    "artifact_id": "implementation_result",
+                    "title": "实现结果",
+                    "status": "done",
+                    "path": "docs/demo/implementation-result.md",
+                },
+                {
+                    "artifact_id": "quick_deploy_guide",
+                    "title": "快速部署文档",
+                    "status": "done",
+                    "path": "docs/demo/quick-deploy-guide.md",
+                },
+            ]
+        )
+
+        packet = executor.build_review_work_packet(
+            state,
+            {"decision_type": "run_manifest", "target": "stage.review"},
+        )
+
+        self.assertIn("implementation_result", context_artifact_ids(packet, "required"))
+        self.assertIn("quick_deploy_guide", context_artifact_ids(packet, "required"))
+        self.assertIn("execution_todo_json", context_artifact_ids(packet, "required"))
+        self.assertIn("spec", context_artifact_ids(packet, "optional"))
+        self.assertIn("reuse_decision", context_artifact_ids(packet, "optional"))
+        self.assertFalse(packet["agent_runtime_contract"]["can_modify_project_code"])
+        self.assertEqual(packet["agent_runtime_contract"]["allowed_write_paths"], ["docs/demo"])
+        output = packet["pending_outputs"][0]
+        self.assertEqual(output["artifact_id"], "review_report")
+        self.assertEqual(output["path"], "docs/demo/review-report.md")
+        self.assertTrue(packet["stop_after_outputs"])
+
+        instructions = "\n".join(packet["execution_instructions"])
+        self.assertIn("review 阶段必须读取 implementation_result", instructions)
+        self.assertIn("只产出 review_report", instructions)
+        markdown = executor.markdown_packet(packet)
+        self.assertIn("review_report", markdown)
+        self.assertIn("review 阶段只生成复查报告", markdown)
 
     def test_markdown_output_contract_hides_completed_outputs(self) -> None:
         packet = {

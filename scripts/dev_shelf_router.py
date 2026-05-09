@@ -30,8 +30,14 @@ CONFIRMATION_GATES = {
         "label": "执行待办人工确认",
         "required_for_stage": "execution",
     },
+    "review_report": {
+        "label": "复查报告人工确认",
+        "required_for_stage": "completed",
+    },
 }
 IMPLEMENTATION_RESULT_ARTIFACT_ID = "implementation_result"
+QUICK_DEPLOY_GUIDE_ARTIFACT_ID = "quick_deploy_guide"
+REVIEW_REPORT_ARTIFACT_ID = "review_report"
 STAGE_SEQUENCE = [
     "idea",
     "requirements_drafting",
@@ -166,6 +172,13 @@ def artifact_is_final(artifact_index: dict[str, dict[str, Any]], artifact_id: st
     return artifact.get("status") in FINAL_ARTIFACT_STATUSES
 
 
+def execution_outputs_are_final(artifact_index: dict[str, dict[str, Any]]) -> bool:
+    return artifact_is_final(artifact_index, IMPLEMENTATION_RESULT_ARTIFACT_ID) and artifact_is_final(
+        artifact_index,
+        QUICK_DEPLOY_GUIDE_ARTIFACT_ID,
+    )
+
+
 def manifest_output_is_complete(output: dict[str, Any], artifact: dict[str, Any] | None) -> bool:
     if not artifact:
         return False
@@ -277,6 +290,11 @@ def stage_confirmation_blocks(
         required.append(("reuse_decision", "进入实施规划或后续阶段前必须人工确认复用判断。"))
     if stage_index >= STAGE_SEQUENCE.index("execution"):
         required.append(("execution_todo", "进入代码实现前必须人工确认执行待办。"))
+    if stage_index >= STAGE_SEQUENCE.index("review"):
+        required.append((IMPLEMENTATION_RESULT_ARTIFACT_ID, "进入复查前必须登记实现结果。"))
+        required.append((QUICK_DEPLOY_GUIDE_ARTIFACT_ID, "进入复查前必须登记快速部署文档。"))
+    if stage_index >= STAGE_SEQUENCE.index("completed"):
+        required.append((REVIEW_REPORT_ARTIFACT_ID, "进入完成前必须人工确认复查报告。"))
 
     blocks: list[dict[str, Any]] = []
     for artifact_id, reason in required:
@@ -442,11 +460,13 @@ def infer_next_stage(
     if current_stage == "implementation_planning" and artifact_is_final(artifact_index, "execution_todo"):
         return "execution", "执行待办已完成，可以进入实现阶段。"
 
-    if current_stage == "execution" and artifact_is_final(artifact_index, IMPLEMENTATION_RESULT_ARTIFACT_ID):
+    if current_stage == "execution" and execution_outputs_are_final(artifact_index):
         return "review", "实现阶段完成后应进入 review。"
 
     if current_stage == "review":
-        return "completed", "review 完成后可进入 completed。"
+        if artifact_is_final(artifact_index, REVIEW_REPORT_ARTIFACT_ID):
+            return "completed", "复查报告已确认，可以进入 completed。"
+        return None, None
 
     if current_stage in STAGE_SEQUENCE:
         current_index = STAGE_SEQUENCE.index(current_stage)
@@ -529,7 +549,7 @@ def route_run_state(run_state: dict[str, Any], manifests: list[dict[str, Any]]) 
             "candidates": [candidate_payload(item) for item in candidates],
         }
 
-    if current_stage == "execution" and not artifact_is_final(artifact_index, IMPLEMENTATION_RESULT_ARTIFACT_ID):
+    if current_stage == "execution" and not execution_outputs_are_final(artifact_index):
         return {
             "run_id": run_state.get("run_id"),
             "current_stage": current_stage,
@@ -537,6 +557,27 @@ def route_run_state(run_state: dict[str, Any], manifests: list[dict[str, Any]]) 
             "decision_type": "run_manifest",
             "target": "stage.execution",
             "reason": "已进入代码实现阶段，应基于 execution_todo_json 启动 Gateway 修改真实项目。",
+        }
+
+    if current_stage == "review" and not artifact_is_final(artifact_index, REVIEW_REPORT_ARTIFACT_ID):
+        review_blocks = stage_confirmation_blocks(run_state, artifact_index, "review")
+        if review_blocks:
+            return {
+                "run_id": run_state.get("run_id"),
+                "current_stage": current_stage,
+                "status": status,
+                "decision_type": "blocked",
+                "target": "stage.review",
+                "reason": "复查阶段需要的执行结果尚未完成，暂不允许生成复查报告。",
+                "blocking_items": review_blocks,
+            }
+        return {
+            "run_id": run_state.get("run_id"),
+            "current_stage": current_stage,
+            "status": status,
+            "decision_type": "run_manifest",
+            "target": "stage.review",
+            "reason": "已进入复查阶段，应基于实现结果和快速部署文档生成复查报告。",
         }
 
     if candidates:

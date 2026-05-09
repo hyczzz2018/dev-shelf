@@ -84,6 +84,35 @@ def base_state() -> dict:
     }
 
 
+def mark_execution_prerequisites_done(state: dict) -> None:
+    for artifact in state["artifacts"]:
+        if artifact["artifact_id"] == "execution_todo":
+            artifact["status"] = "approved"
+            artifact["path"] = "docs/demo/execution-todo.md"
+        if artifact["artifact_id"] == "execution_todo_json":
+            artifact["status"] = "done"
+            artifact["path"] = "docs/demo/execution-todo.json"
+
+
+def append_execution_outputs(state: dict) -> None:
+    state["artifacts"].extend(
+        [
+            {
+                "artifact_id": "implementation_result",
+                "title": "实现结果",
+                "status": "done",
+                "path": "docs/demo/implementation-result.md",
+            },
+            {
+                "artifact_id": "quick_deploy_guide",
+                "title": "快速部署文档",
+                "status": "done",
+                "path": "docs/demo/quick-deploy-guide.md",
+            },
+        ]
+    )
+
+
 class RunnerAutoStageTests(unittest.TestCase):
     def test_runner_auto_enters_intermediate_stage_before_next_manifest(self) -> None:
         state = base_state()
@@ -103,13 +132,7 @@ class RunnerAutoStageTests(unittest.TestCase):
     def test_runner_does_not_auto_enter_execution_stage(self) -> None:
         state = base_state()
         state["current_stage"] = "implementation_planning"
-        for artifact in state["artifacts"]:
-            if artifact["artifact_id"] == "execution_todo":
-                artifact["status"] = "approved"
-                artifact["path"] = "docs/demo/execution-todo.md"
-            if artifact["artifact_id"] == "execution_todo_json":
-                artifact["status"] = "done"
-                artifact["path"] = "docs/demo/execution-todo.json"
+        mark_execution_prerequisites_done(state)
 
         outcome = runner.build_cycle(state, MANIFESTS_DIR, applied_events=[])
 
@@ -141,13 +164,7 @@ class RunnerAutoStageTests(unittest.TestCase):
         state = base_state()
         state["current_stage"] = "execution"
         state["status"] = "in_progress"
-        for artifact in state["artifacts"]:
-            if artifact["artifact_id"] == "execution_todo":
-                artifact["status"] = "approved"
-                artifact["path"] = "docs/demo/execution-todo.md"
-            if artifact["artifact_id"] == "execution_todo_json":
-                artifact["status"] = "done"
-                artifact["path"] = "docs/demo/execution-todo.json"
+        mark_execution_prerequisites_done(state)
 
         outcome = runner.build_cycle(state, MANIFESTS_DIR, applied_events=[])
         packet = outcome.result["execution_packet"]
@@ -156,17 +173,112 @@ class RunnerAutoStageTests(unittest.TestCase):
         self.assertEqual(outcome.result["route"]["target"], "stage.execution")
         self.assertEqual(packet["decision_type"], "run_manifest")
         self.assertEqual(packet["target"], "stage.execution")
-        self.assertEqual(packet["pending_outputs"][0]["artifact_id"], "implementation_result")
-        self.assertEqual(packet["pending_outputs"][0]["path"], "docs/demo/implementation-result.md")
+        pending_outputs = {item["artifact_id"]: item for item in packet["pending_outputs"]}
+        self.assertEqual(list(pending_outputs), ["implementation_result", "quick_deploy_guide"])
+        self.assertEqual(pending_outputs["implementation_result"]["path"], "docs/demo/implementation-result.md")
+        self.assertEqual(pending_outputs["quick_deploy_guide"]["path"], "docs/demo/quick-deploy-guide.md")
         self.assertEqual(
-            packet["pending_outputs"][0]["state_event_on_draft"]["artifact_status"],
+            pending_outputs["implementation_result"]["state_event_on_draft"]["artifact_status"],
             "done",
         )
         self.assertEqual(
-            packet["pending_outputs"][0]["state_event_on_draft"]["path"],
+            pending_outputs["implementation_result"]["state_event_on_draft"]["path"],
             "docs/demo/implementation-result.md",
         )
         self.assertIn("docs/demo", packet["agent_runtime_contract"]["allowed_write_paths"])
+
+    def test_runner_does_not_auto_enter_review_stage_after_execution_outputs(self) -> None:
+        state = base_state()
+        state["current_stage"] = "execution"
+        state["status"] = "in_progress"
+        mark_execution_prerequisites_done(state)
+        append_execution_outputs(state)
+
+        outcome = runner.build_cycle(state, MANIFESTS_DIR, applied_events=[])
+
+        self.assertEqual(outcome.run_state["current_stage"], "execution")
+        self.assertEqual(outcome.auto_events, [])
+        self.assertEqual(outcome.result["route"]["decision_type"], "enter_stage")
+        self.assertEqual(outcome.result["route"]["target"], "stage.review")
+        self.assertEqual(outcome.result["execution_packet"]["target"], "stage.review")
+
+    def test_runner_builds_review_work_packet_after_entering_review(self) -> None:
+        state = base_state()
+        state["current_stage"] = "review"
+        state["status"] = "in_progress"
+        mark_execution_prerequisites_done(state)
+        append_execution_outputs(state)
+
+        outcome = runner.build_cycle(state, MANIFESTS_DIR, applied_events=[])
+        packet = outcome.result["execution_packet"]
+
+        self.assertEqual(outcome.result["route"]["decision_type"], "run_manifest")
+        self.assertEqual(outcome.result["route"]["target"], "stage.review")
+        self.assertEqual(packet["decision_type"], "run_manifest")
+        self.assertEqual(packet["target"], "stage.review")
+        self.assertTrue(packet["stop_after_outputs"])
+        self.assertFalse(packet["agent_runtime_contract"]["can_modify_project_code"])
+        self.assertEqual(packet["agent_runtime_contract"]["allowed_write_paths"], ["docs/demo"])
+        pending_outputs = {item["artifact_id"]: item for item in packet["pending_outputs"]}
+        self.assertEqual(list(pending_outputs), ["review_report"])
+        self.assertEqual(pending_outputs["review_report"]["path"], "docs/demo/review-report.md")
+        self.assertTrue(pending_outputs["review_report"]["review_required"])
+        self.assertEqual(
+            pending_outputs["review_report"]["state_event_on_draft"]["artifact_status"],
+            "draft",
+        )
+        required_context = {
+            item["artifact_id"]
+            for item in packet["context_inputs"]["required"]
+            if item.get("kind") == "artifact"
+        }
+        self.assertIn("implementation_result", required_context)
+        self.assertIn("quick_deploy_guide", required_context)
+        self.assertIn("execution_todo_json", required_context)
+
+    def test_runner_waits_for_review_report_confirmation(self) -> None:
+        state = base_state()
+        state["current_stage"] = "review"
+        state["status"] = "in_progress"
+        mark_execution_prerequisites_done(state)
+        append_execution_outputs(state)
+        state["artifacts"].append(
+            {
+                "artifact_id": "review_report",
+                "title": "复查报告",
+                "status": "draft",
+                "path": "docs/demo/review-report.md",
+            }
+        )
+
+        outcome = runner.build_cycle(state, MANIFESTS_DIR, applied_events=[])
+
+        self.assertEqual(outcome.result["route"]["decision_type"], "wait_for_human")
+        self.assertEqual(outcome.result["route"]["target"], ["review_report_approval"])
+        self.assertEqual(outcome.result["execution_packet"]["decision_type"], "wait_for_human")
+
+    def test_runner_enters_completed_after_review_report_confirmed(self) -> None:
+        state = base_state()
+        state["current_stage"] = "review"
+        state["status"] = "ready_for_next_stage"
+        mark_execution_prerequisites_done(state)
+        append_execution_outputs(state)
+        state["artifacts"].append(
+            {
+                "artifact_id": "review_report",
+                "title": "复查报告",
+                "status": "approved",
+                "path": "docs/demo/review-report.md",
+            }
+        )
+
+        outcome = runner.build_cycle(state, MANIFESTS_DIR, applied_events=[])
+
+        self.assertEqual(outcome.run_state["current_stage"], "review")
+        self.assertEqual(outcome.auto_events, [])
+        self.assertEqual(outcome.result["route"]["decision_type"], "enter_stage")
+        self.assertEqual(outcome.result["route"]["target"], "stage.completed")
+        self.assertEqual(outcome.result["execution_packet"]["target"], "stage.completed")
 
     def test_persist_auto_events_records_event_and_updates_run_state(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:

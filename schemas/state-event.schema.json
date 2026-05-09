@@ -71,6 +71,14 @@
     "feedback_path": {
       "type": "string"
     },
+    "feedback_id": {
+      "type": "string",
+      "pattern": "^fb_[a-z0-9_-]+$"
+    },
+    "artifact_revision_id": {
+      "type": "string",
+      "pattern": "^rev_[0-9]{4}$"
+    },
     "gate_id": {
       "type": "string",
       "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$"

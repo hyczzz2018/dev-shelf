@@ -1,0 +1,224 @@
+{
+  "schema_version": "1.0",
+  "artifact_id": "execution_todo_json",
+  "source_artifact_id": "execution_todo",
+  "summary": "为 hello-world 静态单页拆解“运行步骤与状态展示”模块的实现待办，覆盖静态步骤数据、内容校验、流程区渲染、点击交互、样式适配与手工验证。",
+  "items": [
+    {
+      "id": "content-audit",
+      "title": "盘点现有页面内容结构与 process-overview 区块落点",
+      "group": "内容模型 / 静态数据层",
+      "dependencies": [],
+      "completion_criteria": [
+        "明确当前 src/content/site.js 中 sections 结构与 process-overview 的现状",
+        "明确现有页面文案中哪些内容继续保留，哪些内容需要迁移到增强版 steps",
+        "输出实现时需要改动的目标文件清单，至少包含 src/content/site.js、src/main.js、styles.css"
+      ],
+      "status": "pending",
+      "target_paths": [
+        "src/content/site.js",
+        "src/main.js",
+        "styles.css"
+      ],
+      "notes": []
+    },
+    {
+      "id": "process-steps-data",
+      "title": "设计并落地 process-overview.steps 静态数据",
+      "group": "内容模型 / 静态数据层",
+      "dependencies": [
+        "content-audit"
+      ],
+      "completion_criteria": [
+        "process-overview 区块包含 4~6 个关键步骤",
+        "每个步骤包含 id、title、description、status、statusLabel、statusDescription",
+        "如有扩展说明，使用 detail 字段承载",
+        "最多仅有 1 个步骤标记 isDefault: true",
+        "所有步骤状态仅使用 not-started、in-progress、completed、blocked"
+      ],
+      "status": "pending",
+      "target_paths": [
+        "src/content/site.js"
+      ],
+      "notes": []
+    },
+    {
+      "id": "content-validation",
+      "title": "扩展内容校验规则以支持增强版步骤结构",
+      "group": "前端校验 / 状态逻辑层",
+      "dependencies": [
+        "process-steps-data"
+      ],
+      "completion_criteria": [
+        "validateContent() 可校验 process-overview.steps 必填字段",
+        "能校验步骤 id 唯一、状态枚举合法、isDefault 最多一个",
+        "缺失 statusLabel 或 statusDescription 时能明确报错",
+        "不影响现有非流程区块的基础校验逻辑"
+      ],
+      "status": "pending",
+      "target_paths": [
+        "src/main.js"
+      ],
+      "notes": []
+    },
+    {
+      "id": "process-state-logic",
+      "title": "实现流程区默认步骤与激活步骤决策逻辑",
+      "group": "前端校验 / 状态逻辑层",
+      "dependencies": [
+        "content-validation"
+      ],
+      "completion_criteria": [
+        "提供默认步骤选择逻辑：优先 isDefault，否则回退第一步",
+        "提供按 activeStepId 查找当前步骤的逻辑",
+        "当传入非法 step id 时，能安全回退到默认步骤或第一步",
+        "逻辑职责清晰，可被渲染层与交互层复用"
+      ],
+      "status": "pending",
+      "target_paths": [
+        "src/main.js"
+      ],
+      "notes": []
+    },
+    {
+      "id": "process-rendering",
+      "title": "实现增强版流程区渲染",
+      "group": "前端页面 / 交互层",
+      "dependencies": [
+        "process-state-logic"
+      ],
+      "completion_criteria": [
+        "process-overview 区块渲染为步骤按钮组与当前步骤详情面板",
+        "当前步骤可展示标题、简介、状态标签、状态说明与可选详情",
+        "当激活步骤不存在时，渲染结果自动回退到可用步骤",
+        "其他 section 的渲染不被破坏"
+      ],
+      "status": "pending",
+      "target_paths": [
+        "src/main.js"
+      ],
+      "notes": []
+    },
+    {
+      "id": "process-interactions",
+      "title": "绑定流程步骤点击交互并更新局部视图",
+      "group": "前端页面 / 交互层",
+      "dependencies": [
+        "process-rendering"
+      ],
+      "completion_criteria": [
+        "页面初次加载时正确展示默认步骤",
+        "点击任一步骤按钮后，高亮态与详情面板同步更新",
+        "找不到流程区容器或按钮时可安全退出，不阻断整页基础阅读",
+        "交互仅影响流程区，不要求整页重新初始化"
+      ],
+      "status": "pending",
+      "target_paths": [
+        "src/main.js"
+      ],
+      "notes": []
+    },
+    {
+      "id": "process-styles",
+      "title": "补齐流程区样式与状态视觉映射",
+      "group": "样式 / 响应式收尾",
+      "dependencies": [
+        "process-interactions"
+      ],
+      "completion_criteria": [
+        "步骤按钮具备默认态、悬停态、激活态",
+        "状态标签对不同枚举有可区分视觉样式",
+        "详情面板层级清晰，信息密度适中",
+        "新样式与现有页面风格保持一致，不引入重型视觉改造"
+      ],
+      "status": "pending",
+      "target_paths": [
+        "styles.css"
+      ],
+      "notes": []
+    },
+    {
+      "id": "responsive-check",
+      "title": "完成移动端与窄屏适配检查",
+      "group": "样式 / 响应式收尾",
+      "dependencies": [
+        "process-styles"
+      ],
+      "completion_criteria": [
+        "在窄屏下步骤按钮不会严重拥挤或溢出不可读",
+        "详情面板在移动端保持可读的间距和排版",
+        "锚点跳转到 process-overview 后仍能正常阅读与交互"
+      ],
+      "status": "pending",
+      "target_paths": [
+        "styles.css",
+        "index.html"
+      ],
+      "notes": []
+    },
+    {
+      "id": "manual-verification",
+      "title": "完成静态页面主流程手工验证",
+      "group": "联调 / 验证",
+      "dependencies": [
+        "responsive-check"
+      ],
+      "completion_criteria": [
+        "index.html 可直接打开并正常展示页面",
+        "顶部导航跳转到流程概览锚点正常",
+        "默认步骤展示符合配置",
+        "点击每个步骤后，标题、状态、说明与高亮态均正确切换",
+        "刷新页面后回到默认步骤，不依赖本地持久化"
+      ],
+      "status": "pending",
+      "target_paths": [
+        "index.html",
+        "src/main.js",
+        "src/content/site.js",
+        "styles.css"
+      ],
+      "notes": []
+    },
+    {
+      "id": "fallback-verification",
+      "title": "完成异常数据与回退行为验证",
+      "group": "联调 / 验证",
+      "dependencies": [
+        "content-validation"
+      ],
+      "completion_criteria": [
+        "缺失步骤必填字段时，初始化阶段可尽早报错",
+        "多个 isDefault: true 时可明确报错",
+        "非法 activeStepId 不会导致页面崩溃",
+        "缺少可选 detail 时，页面不渲染空白详情块"
+      ],
+      "status": "pending",
+      "target_paths": [
+        "src/main.js",
+        "src/content/site.js"
+      ],
+      "notes": []
+    }
+  ],
+  "execution_order": [
+    "content-audit",
+    "process-steps-data",
+    "content-validation",
+    "process-state-logic",
+    "process-rendering",
+    "process-interactions",
+    "process-styles",
+    "responsive-check",
+    "fallback-verification",
+    "manual-verification"
+  ],
+  "verification": [
+    "确认 execution-todo.md 与 execution-todo.json 的任务分组、依赖关系和完成标准一致",
+    "后续执行阶段先实现静态步骤数据与校验，再进入渲染、交互、样式和手工验证",
+    "在 execution_todo 人工确认通过前，不修改项目代码"
+  ],
+  "notes": [
+    "本轮 JSON companion 仅描述执行合同，不替代人工确认。",
+    "目标路径仅列预计会读写的项目文件；当前阶段未进行代码修改。"
+  ]
+}

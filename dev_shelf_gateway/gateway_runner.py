@@ -134,6 +134,7 @@ class DevShelfPacketAdapter:
             packet_path=resolved.packet_path,
             gateway_session_id=gateway_session_id,
             status=status,
+            session_dir=session_dir,
         )
         updates = collector.write(result, session_dir)
         if materialized_paths:

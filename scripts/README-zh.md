@@ -221,7 +221,7 @@ PI_ACCOUNT_BASE_DIR=/secure/pi-accounts scripts/pi-account c --list-models codex
 
 Agent 先向用户询问项目代号和粗略需求，再自己推断任务类型并向用户确认。确认前也可以先按 `general` 启动。随后 agent 把这些信息整理成 intake JSON，调用这个脚本自动创建：
 
-- `docs/<project_slug>/requirement-draft.md`
+- `docs/<project_slug>/<run_id>/requirement-draft.md`
 - `runs/<run_id>/run-state.json`
 - `runs/<run_id>/packets/0001-execution-packet.json`
 - `runs/<run_id>/packets/0001-execution-packet.md`
@@ -233,7 +233,7 @@ Agent 先向用户询问项目代号和粗略需求，再自己推断任务类�
 - `packets/` 会保存每一轮 execution packet 的 `.json` / `.md` 配对文件
 - `events/` 会保存按 run 内递增编号归档的 state event
 - `artifacts/` 适合放与单次 run 强绑定的运行期文件
-- 文档类 artifact 默认仍保存在 `docs/<project_slug>/`，并在 `run-state.json` 中记录真实路径
+- 文档类 artifact 默认仍保存在 `docs/<project_slug>/<run_id>/`，并在 `run-state.json` 中记录真实路径
 
 开发者不需要手动运行长命令。
 
@@ -710,7 +710,7 @@ python3 scripts/dev_shelf_validate_run.py \
 
 然后生成一份执行包。
 
-执行包落盘时 `.json` 保留完整结构化 contract，`.md` 是给 agent 读取的紧凑执行视图。人类评审材料仍是 `docs/<project_slug>/` 下的需求确认、现有项目分析、spec、复用判断和执行待办等 artifact，不依赖 packet markdown。
+执行包落盘时 `.json` 保留完整结构化 contract，`.md` 是给 agent 读取的紧凑执行视图。人类评审材料仍是 `docs/<project_slug>/<run_id>/` 下的需求确认、现有项目分析、spec、复用判断和执行待办等 artifact，不依赖 packet markdown。
 
 这份执行包会告诉 AI / agent：
 

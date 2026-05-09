@@ -8,8 +8,8 @@
 
 建议与 Markdown 待办放在同一任务文档目录：
 
-- Markdown：`docs/<project_slug>/execution-todo.md`
-- JSON companion：`docs/<project_slug>/execution-todo.json`
+- Markdown：`docs/<project_slug>/<run_id>/execution-todo.md`
+- JSON companion：`docs/<project_slug>/<run_id>/execution-todo.json`
 
 ## 输出契约
 
@@ -35,6 +35,14 @@ JSON 必须符合：
         "接口可通过基础请求验证"
       ],
       "status": "pending",
+      "evidence": [],
+      "changed_files": [],
+      "verification": {
+        "status": "not_started",
+        "commands": [],
+        "results": [],
+        "notes": []
+      },
       "target_paths": [
         "app/api.py"
       ],
@@ -56,5 +64,6 @@ JSON 必须符合：
 - `items[].id` 使用稳定短 id，只用小写字母、数字、点、下划线或连字符。
 - `dependencies` 和 `execution_order` 引用 `items[].id`。
 - `completion_criteria` 写可验证结果，不写方案讨论。
+- `status`、`evidence`、`changed_files`、`verification` 是 execution 阶段可回填字段；生成待办时先给默认空值。
 - `target_paths` 只写预计会读写的相对路径；不确定时留空数组。
 - 如果 Markdown 待办和 JSON companion 冲突，以已人工确认的 Markdown 为准，并停止说明冲突。

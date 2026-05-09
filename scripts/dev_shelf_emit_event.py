@@ -64,6 +64,10 @@ def build_artifact_event(args: argparse.Namespace) -> dict[str, Any]:
         event["produced_by"] = args.produced_by
     if args.feedback_path:
         event["feedback_path"] = args.feedback_path
+    if args.feedback_id:
+        event["feedback_id"] = args.feedback_id
+    if args.artifact_revision_id:
+        event["artifact_revision_id"] = args.artifact_revision_id
     return event
 
 
@@ -235,6 +239,8 @@ def parse_args() -> argparse.Namespace:
     artifact.add_argument("--path")
     artifact.add_argument("--produced-by")
     artifact.add_argument("--feedback-path")
+    artifact.add_argument("--feedback-id")
+    artifact.add_argument("--artifact-revision-id")
 
     gate = subparsers.add_parser("gate", help="Emit a gate_status_changed event.")
     add_common_arguments(gate)

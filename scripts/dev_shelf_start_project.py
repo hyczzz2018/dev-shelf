@@ -5,6 +5,7 @@ import argparse
 import json
 import sys
 from argparse import Namespace
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -206,7 +207,7 @@ def write_run_readme(
             "",
             "## 约定",
             "",
-            "- 文档类 artifact 默认保存在 `docs/<project_slug>/`，并在 `run-state.json` 中记录真实路径。",
+            "- 文档类 artifact 默认保存在 `docs/<project_slug>/<run_id>/`，并在 `run-state.json` 中记录真实路径。",
             "- packet 文件使用 run 内递增编号，例如 `0001-execution-packet.json`。",
             "- event 文件使用 run 内递增编号加语义后缀，例如 `0001-spec-approved.json`。",
             "",
@@ -221,28 +222,24 @@ def write_run_readme(
     (run_dir / "README.md").write_text(content, encoding="utf-8")
 
 
-def existing_project_conflict(root: Path, project_slug: str, project_name: str) -> str | None:
-    docs_dir = root / "docs" / project_slug
+def generate_run_id(intake: dict[str, Any], requested_run_id: str | None) -> str:
+    if requested_run_id:
+        return requested_run_id
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
+    return f"run_{init_run.slugify(intake['project_name'])}_{timestamp}"
+
+
+def ensure_run_paths_available(root: Path, project_slug: str, run_id: str) -> None:
+    run_dir = root / "runs" / run_id
+    if run_dir.exists():
+        raise StartProjectError(f"run id `{run_id}` 已存在：{run_dir}")
+    docs_dir = docs_dir_for_run(root, project_slug, run_id)
     if docs_dir.exists():
-        return f"项目 slug `{project_slug}` 已存在文档目录：{docs_dir}"
+        raise StartProjectError(f"run 文档目录已存在：{docs_dir}")
 
-    runs_dir = root / "runs"
-    if not runs_dir.is_dir():
-        return None
 
-    normalized_name = project_name.strip().lower()
-    for run_state_path in sorted(runs_dir.glob("*/run-state.json")):
-        try:
-            state = load_json(run_state_path)
-        except (OSError, json.JSONDecodeError):
-            continue
-        existing_name = state.get("project_name")
-        if not isinstance(existing_name, str):
-            continue
-        if existing_name.strip().lower() == normalized_name or init_run.slugify(existing_name) == project_slug:
-            run_id = state.get("run_id") or run_state_path.parent.name
-            return f"项目名或 slug 已被 run `{run_id}` 使用。"
-    return None
+def docs_dir_for_run(root: Path, project_slug: str, run_id: str) -> Path:
+    return root / "docs" / project_slug / run_id
 
 
 def build_init_args(
@@ -255,6 +252,7 @@ def build_init_args(
     project_context = resolve_intake_project_context(intake)
     return Namespace(
         project_name=intake["project_name"],
+        project_slug=intake["project_slug"],
         request_summary=intake["request_summary"],
         requirement_draft=str(requirement_draft_path),
         requirement_confirmation=None,
@@ -280,19 +278,15 @@ def start_project(intake: dict[str, Any], root: Path, run_id: str | None) -> dic
     project_context = resolve_intake_project_context(intake)
 
     project_slug = intake["project_slug"]
-    docs_dir = root / "docs" / project_slug
-    conflict = existing_project_conflict(root, project_slug, intake["project_name"])
-    if conflict:
-        raise StartProjectError(
-            f"{conflict} 为避免不同 run 复用同一 docs/<project_slug>/ 目录，请换一个项目名。"
-        )
+    actual_run_id = generate_run_id(intake, run_id)
+    ensure_run_paths_available(root, project_slug, actual_run_id)
+    docs_dir = docs_dir_for_run(root, project_slug, actual_run_id)
     docs_dir.mkdir(parents=True, exist_ok=True)
     requirement_draft_path = docs_dir / "requirement-draft.md"
     requirement_draft_path.write_text(render_requirement_draft(intake), encoding="utf-8")
 
-    init_args = build_init_args(intake, requirement_draft_path=requirement_draft_path, run_id=run_id)
+    init_args = build_init_args(intake, requirement_draft_path=requirement_draft_path, run_id=actual_run_id)
     run_state = init_run.build_run_state(init_args)
-    actual_run_id = run_state["run_id"]
 
     run_dir = root / "runs" / actual_run_id
     run_files.ensure_run_subdirs(run_dir)

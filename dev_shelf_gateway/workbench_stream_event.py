@@ -13,12 +13,19 @@ WORKBENCH_STREAM_EVENT_TYPES = {
     "file_write",
     "status",
     "artifact_candidate",
+    "running_service",
     "error",
 }
 
 WRITE_RESULT_PATTERN = re.compile(r"^Successfully wrote (?P<bytes>\d+) bytes to (?P<path>.+)$")
 MAX_TEXT_CHARS = 4000
 MAX_ARG_CHARS = 300
+RUNNING_SERVICE_EVENT_TYPES = {
+    "running_service",
+    "service_started",
+    "service_report",
+    "dev_server_started",
+}
 
 
 def normalize_runtime_event(runtime_event: dict[str, Any]) -> list[dict[str, Any]]:
@@ -35,6 +42,16 @@ def normalize_runtime_event(runtime_event: dict[str, Any]) -> list[dict[str, Any
 
     if runtime_event.get("kind") == "stderr":
         add("error", {"message": _string(raw.get("line")), "source": "stderr"})
+        return events
+
+    runtime_error = _runtime_error_payload(raw)
+    if runtime_error is not None:
+        add("error", runtime_error)
+        return events
+
+    running_service = _running_service_payload(raw)
+    if running_service is not None:
+        add("running_service", running_service)
         return events
 
     if raw_type == "response":
@@ -206,6 +223,54 @@ def _status_payload(raw_type: str, raw: dict[str, Any]) -> dict[str, Any]:
     return payload
 
 
+def _runtime_error_payload(raw: dict[str, Any]) -> dict[str, Any] | None:
+    message = _string(raw.get("errorMessage"))
+    stop_reason = _string(raw.get("stopReason"))
+    if not message and stop_reason == "error":
+        message = "Assistant response stopped with error."
+    if not message:
+        return None
+    return {
+        "message": message,
+        "stop_reason": stop_reason or None,
+        "source": "assistant",
+    }
+
+
+def _running_service_payload(raw: dict[str, Any]) -> dict[str, Any] | None:
+    raw_type = _raw_type(raw)
+    source = raw
+    if raw_type not in RUNNING_SERVICE_EVENT_TYPES:
+        for key in ("service", "running_service", "service_report"):
+            nested = raw.get(key)
+            if isinstance(nested, dict):
+                source = nested
+                break
+        else:
+            return None
+
+    service_name = _first_string(source, "service_name", "name", "label") or "运行服务"
+    url = _first_string(source, "url", "browser_url", "local_url", "base_url")
+    port = _port_value(source.get("port"))
+    if port is None and url:
+        match = re.search(r":(\d{2,5})(?:/|$)", url)
+        if match:
+            port = _port_value(match.group(1))
+    command = _first_string(source, "command", "cmd", "start_command")
+    if not any([url, port, command]):
+        return None
+    return {
+        "service_name": service_name,
+        "kind": _first_string(source, "service_kind", "kind") or None,
+        "url": url or None,
+        "port": port,
+        "command": command or None,
+        "cwd": _first_string(source, "cwd", "command_cwd", "working_directory") or None,
+        "log_path": _first_string(source, "log_path", "log") or None,
+        "source": _first_string(raw, "source") or raw_type or "runtime_event",
+    }
+
+
 def _artifact_candidate_payload(raw: dict[str, Any]) -> dict[str, Any]:
     event = raw.get("event") if isinstance(raw.get("event"), dict) else {}
     source_output = raw.get("source_output") if isinstance(raw.get("source_output"), dict) else {}
@@ -337,6 +402,23 @@ def _clip(text: str, limit: int) -> tuple[str, bool]:
 
 def _raw_type(raw: dict[str, Any]) -> str:
     return _string(raw.get("type") or raw.get("event") or raw.get("kind"))
+
+
+def _first_string(source: dict[str, Any], *keys: str) -> str:
+    for key in keys:
+        value = _string(source.get(key)).strip()
+        if value:
+            return value
+    return ""
+
+
+def _port_value(value: Any) -> int | None:
+    if isinstance(value, int):
+        return value if 1 <= value <= 65535 else None
+    if isinstance(value, str) and value.isdigit():
+        port = int(value)
+        return port if 1 <= port <= 65535 else None
+    return None
 
 
 def _string(value: Any) -> str:

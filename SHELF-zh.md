@@ -141,7 +141,7 @@
 
 其中项目级文档类 artifact 仍优先放在：
 
-- `docs/<project_slug>/`
+- `docs/<project_slug>/<run_id>/`
 
 ## 当前定位
 

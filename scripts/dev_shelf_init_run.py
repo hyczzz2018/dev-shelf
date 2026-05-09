@@ -385,6 +385,7 @@ def build_run_state(args: argparse.Namespace) -> dict[str, Any]:
         "schema_version": "1.0",
         "run_id": run_id,
         "project_name": args.project_name,
+        "project_slug": getattr(args, "project_slug", None) or slugify(args.project_name),
         "request_summary": args.request_summary,
         "task_type": effective_task_type,
         "task_type_status": task_type_status,
@@ -435,6 +436,10 @@ def parse_args() -> argparse.Namespace:
         "--project-name",
         required=True,
         help="Project or task name.",
+    )
+    parser.add_argument(
+        "--project-slug",
+        help="Stable project slug used for docs/run isolation. Defaults to a slugified project name.",
     )
     parser.add_argument(
         "--request-summary",

@@ -21,6 +21,8 @@ from .artifact_result import (
     GatewayArtifactResult,
     OutputArtifactResult,
     OutputPathResult,
+    collect_execution_evidence,
+    render_execution_evidence_markdown,
 )
 from .event_candidate import (
     EVENT_CANDIDATE_SCHEMA_VERSION,
@@ -65,6 +67,7 @@ __all__ = [
     "ARTIFACT_RESULT_SCHEMA_VERSION",
     "ArtifactResultCollector",
     "ArtifactResultError",
+    "collect_execution_evidence",
     "DevShelfPacketAdapter",
     "EVENT_CANDIDATE_SCHEMA_VERSION",
     "EventCandidateBuilder",
@@ -83,6 +86,7 @@ __all__ = [
     "OutputArtifactResult",
     "OutputPathResult",
     "PiRpcAdapter",
+    "render_execution_evidence_markdown",
     "RUNTIME_EVENT_READ_SCHEMA_VERSION",
     "RUNTIME_EVENT_SCHEMA_VERSION",
     "RuntimeEventReadError",
