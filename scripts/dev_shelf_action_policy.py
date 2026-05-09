@@ -264,11 +264,14 @@ def _is_execution_context(
     latest_packet: dict[str, Any],
     gateway_status: dict[str, Any],
 ) -> bool:
+    packet_target = _packet_target(latest_packet)
+    packet_stage = _packet_content(latest_packet).get("stage")
+    if packet_target or packet_stage:
+        return bool(packet_target == "stage.execution" or packet_stage == "execution")
+    if run_state.get("current_stage"):
+        return run_state.get("current_stage") == "execution"
     return bool(
-        run_state.get("current_stage") == "execution"
-        or _packet_target(latest_packet) == "stage.execution"
-        or _packet_content(latest_packet).get("stage") == "execution"
-        or gateway_status.get("packet_target") == "stage.execution"
+        gateway_status.get("packet_target") == "stage.execution"
     )
 
 
@@ -277,9 +280,12 @@ def _is_review_context(
     latest_packet: dict[str, Any],
     gateway_status: dict[str, Any],
 ) -> bool:
+    packet_target = _packet_target(latest_packet)
+    packet_stage = _packet_content(latest_packet).get("stage")
+    if packet_target or packet_stage:
+        return bool(packet_target == "stage.review" or packet_stage == "review")
+    if run_state.get("current_stage"):
+        return run_state.get("current_stage") == "review"
     return bool(
-        run_state.get("current_stage") == "review"
-        or _packet_target(latest_packet) == "stage.review"
-        or _packet_content(latest_packet).get("stage") == "review"
-        or gateway_status.get("packet_target") == "stage.review"
+        gateway_status.get("packet_target") == "stage.review"
     )

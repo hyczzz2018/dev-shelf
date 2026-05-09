@@ -100,6 +100,38 @@ class ActionPolicyTests(unittest.TestCase):
         self.assertTrue(policy["actions"]["can_start_gateway"]["allowed"])
         self.assertEqual(policy["actions"]["can_start_gateway"]["label"], "生成复查报告")
 
+    def test_stale_execution_gateway_does_not_block_review_packet(self) -> None:
+        state = base_state()
+        state["current_stage"] = "review"
+        packet = run_manifest_packet()
+        packet["target"] = "stage.review"
+        packet["content"]["stage"] = "review"
+        packet["content"]["agent_runtime_contract"]["can_modify_project_code"] = False
+        packet["content"]["pending_outputs"] = [
+            {
+                "artifact_id": "review_report",
+                "path": "docs/demo/review-report.md",
+            }
+        ]
+
+        policy = action_policy.build_action_policy(
+            state,
+            packet,
+            {
+                "status": "completed",
+                "packet_target": "stage.execution",
+                "packet_path": "runs/run_policy_demo/packets/old-execution-packet.json",
+                "artifact_result_summary": {
+                    "output_count": 2,
+                    "produced_count": 2,
+                },
+            },
+        )
+
+        action = policy["actions"]["can_start_gateway"]
+        self.assertTrue(action["allowed"])
+        self.assertEqual(action["label"], "生成复查报告")
+
     def test_completed_gateway_for_current_packet_cannot_start_again(self) -> None:
         packet = run_manifest_packet()
         policy = action_policy.build_action_policy(
