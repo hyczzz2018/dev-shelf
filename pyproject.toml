@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dev-shelf"
+version = "1.0.0"
+description = "AI-assisted development workflow system"
+requires-python = ">=3.10"
+
+[project.optional-dependencies]
+test = ["pytest>=7.0", "pytest-timeout>=2.0"]
+
+[tool.setuptools]
+packages = ["dev_shelf", "dev_shelf_gateway"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+filterwarnings = ["ignore::DeprecationWarning"]
+timeout = 30

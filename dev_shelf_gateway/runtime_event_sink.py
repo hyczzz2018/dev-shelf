@@ -3,17 +3,14 @@ from __future__ import annotations
 import json
 import threading
 import uuid
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+from dev_shelf._time import utc_now
 
 
 RUNTIME_EVENT_SCHEMA_VERSION = "1.0"
 RUNTIME_EVENT_KINDS = {"response", "text", "tool", "stderr", "lifecycle"}
-
-
-def utc_now() -> str:
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
 def normalize_event_kind(kind: str) -> str:

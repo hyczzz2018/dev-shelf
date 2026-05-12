@@ -7,17 +7,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-if __package__ in {None, ""}:
-    from runtime_event_sink import utc_now
-else:
-    from .runtime_event_sink import utc_now
+from dev_shelf._constants import IMPLEMENTATION_RESULT_ARTIFACT_ID, QUICK_DEPLOY_GUIDE_ARTIFACT_ID
+from dev_shelf._time import utc_now
 
 
 ARTIFACT_RESULT_SCHEMA_VERSION = "1.0"
 PATH_FIELDS = ("path", "current_path", "output_path", "target_path")
 DEV_SHELF_OUTPUT_DIRS = ("docs",)
-IMPLEMENTATION_RESULT_ARTIFACT_ID = "implementation_result"
-QUICK_DEPLOY_GUIDE_ARTIFACT_ID = "quick_deploy_guide"
 EVIDENCE_SCHEMA_VERSION = "1.0"
 EVIDENCE_TIMEOUT_SECONDS = 5.0
 EVIDENCE_MAX_LINES = 120

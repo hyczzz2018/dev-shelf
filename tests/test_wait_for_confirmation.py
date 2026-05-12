@@ -11,11 +11,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = ROOT / "scripts"
-sys.path.insert(0, str(SCRIPTS_DIR))
 
-import dev_shelf_manifest_executor as executor  # noqa: E402
-import dev_shelf_run_files as run_files  # noqa: E402
-import dev_shelf_runner as runner  # noqa: E402
+import dev_shelf.manifest_executor as executor
+import dev_shelf.run_files as run_files
+import dev_shelf.runner as runner
 
 
 WAIT_SCRIPT = SCRIPTS_DIR / "dev_shelf_wait_for_confirmation.py"

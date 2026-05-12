@@ -13,6 +13,10 @@ dev-shelf 是一套面向 AI 辅助开发的流程书架。它不负责替代 co
 
 dev-shelf 当前是一个本地文件系统驱动的单人工作流骨架，并提供给网页工作台和 pi-agent Gateway 复用的运行契约。
 
+当前核心理念见 `CORE-PHILOSOPHY-v0.3-zh.md`。旧理念版本已经归档到 `docs/archive/philosophy/`。
+
+重新理解或修改项目架构前，先读 `docs/CORE_ARCHITECTURE.md` 和 `docs/DOCUMENT_INDEX.md`。前者是当前权威架构图，后者说明哪些文档能信、哪些只是历史流程产物。
+
 它包含：
 
 - 路由规则：判断当前 run 下一步应该做什么。

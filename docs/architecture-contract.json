@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "last_updated": "2026-05-11",
+
+  "frontend_entry": {
+    "html": "app/static/index.html",
+    "module_entry": "/static/js/main.js",
+    "runtime_app": "app/static/js/app.js",
+    "compat_copy": "app/static/app.js",
+    "note": "浏览器加载 module_entry → runtime_app。compat_copy 必须与 runtime_app 同步。"
+  },
+
+  "backend_entry": {
+    "fastapi_app": "app/main.py",
+    "routes": "app/api/routes.py",
+    "service_facade": "app/services/dev_shelf.py",
+    "service_modules": [
+      "app/services/dev_shelf_base.py",
+      "app/services/dev_shelf_common.py",
+      "app/services/dev_shelf_read.py",
+      "app/services/dev_shelf_write.py",
+      "app/services/dev_shelf_gateway.py",
+      "app/services/dev_shelf_models.py"
+    ]
+  },
+
+  "dev_shelf_core": {
+    "package_dir": "dev_shelf/",
+    "gateway_dir": "dev_shelf_gateway/",
+    "cli_wrappers": "scripts/",
+    "config_module": "dev_shelf/config.py"
+  },
+
+  "schema_version_constants": {
+    "run_state": "1.0",
+    "state_event": "1.0",
+    "project_intake": "1.0",
+    "shelf_manifest": "1.0",
+    "execution_todo": "1.0"
+  },
+
+  "required_core_docs": [
+    "AGENTS.md",
+    "docs/CORE_ARCHITECTURE.md",
+    "docs/DOCUMENT_INDEX.md",
+    "docs/AI_WORKING_RULES.md",
+    "CORE-PHILOSOPHY-v0.3-zh.md"
+  ],
+
+  "test_suites": {
+    "dev_shelf": {
+      "command": "python3 -m pytest tests/ -v",
+      "working_dir": "/home/hyc/projects/dev-shelf"
+    },
+    "codex_workbench": {
+      "command": ".venv/bin/python -m pytest tests/ -v",
+      "working_dir": "/home/hyc/projects/codex-workbench"
+    }
+  },
+
+  "repository_boundaries": {
+    "dev_shelf": "/home/hyc/projects/dev-shelf",
+    "codex_workbench": "/home/hyc/projects/codex-workbench"
+  }
+}

@@ -60,6 +60,11 @@ def _format_required_context_content(item: dict[str, Any]) -> list[str]:
 
 
 def build_prompt(packet: dict[str, Any], *, materialized_context: dict[str, Any] | None = None) -> str:
+    if not isinstance(packet, dict):
+        raise ValueError(f"packet must be a dict, got {type(packet).__name__}")
+    if materialized_context is not None and not isinstance(materialized_context, dict):
+        raise ValueError(f"materialized_context must be a dict or None, got {type(materialized_context).__name__}")
+
     workspace = packet.get("workspace") or {}
     runtime = packet.get("agent_runtime_contract") or {}
     manifest = packet.get("manifest") or {}
@@ -71,6 +76,7 @@ def build_prompt(packet: dict[str, Any], *, materialized_context: dict[str, Any]
 
     lines = [
         "You are executing a dev-shelf packet via the dev-shelf Agent Gateway.",
+        "All responses, code comments, and documentation must be written in Chinese (简体中文).",
         "",
         "Packet Context",
         f"- run_id: {packet.get('run_id')}",

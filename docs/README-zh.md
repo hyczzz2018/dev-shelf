@@ -6,16 +6,30 @@
 
 如果是第一次重新理解这个项目，先读：
 
+- `docs/CORE_ARCHITECTURE.md`
+- `CORE-PHILOSOPHY-v0.3-zh.md`
+- `docs/DOCUMENT_INDEX.md`
 - `docs/dev-shelf-architecture-overview.md`
 - `docs/human-confirmation-gates-zh.md`
 
 这份文档解释：
 
+- 当前权威架构图和真实代码入口
+- 当前 dev-shelf 核心理念：流程治理 + 项目记忆治理
+- 哪些文档是权威，哪些只是历史产物
 - `dev-shelf` 现在到底是什么
 - 当前目录怎么分层
 - `run-state`、`event`、`execution packet`、`artifact` 的关系
 - 一次完整 run 如何从需求走到 completed
 - 哪些 artifact 必须人工确认后才能进入下一阶段
+
+## 根文档维护规则
+
+- 架构入口、状态模型、Gateway 事件模型、workbench 前端真实加载链路变化时，必须更新 `docs/CORE_ARCHITECTURE.md`。
+- 理念、治理边界或文档治理原则变化时，必须更新 `CORE-PHILOSOPHY-v0.3-zh.md`。
+- 新增、废弃或降级重要文档时，必须更新 `docs/DOCUMENT_INDEX.md`。
+- AI 或开发者重新进入项目时，应先读这两个文件，再读历史流程产物。
+- `docs/<project_slug>/` 下的大多数文件是 run 产物，不是全局架构文档。
 
 ## 当前真实 run 文档
 

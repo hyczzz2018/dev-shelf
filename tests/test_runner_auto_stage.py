@@ -8,11 +8,9 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS_DIR = ROOT / "scripts"
-sys.path.insert(0, str(SCRIPTS_DIR))
 
-import dev_shelf_run_files as run_files  # noqa: E402
-import dev_shelf_runner as runner  # noqa: E402
+import dev_shelf.run_files as run_files
+import dev_shelf.runner as runner
 
 
 MANIFESTS_DIR = ROOT / "schemas" / "manifests"

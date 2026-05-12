@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import subprocess
 import threading
@@ -8,6 +9,8 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
+
+logger = logging.getLogger(__name__)
 
 
 class PiRpcProcessError(RuntimeError):
@@ -145,6 +148,7 @@ class PiRpcProcess:
             try:
                 payload = json.loads(line)
             except json.JSONDecodeError:
+                logger.debug("pi RPC non-JSON stdout: %s", line[:200])
                 self._emit("stdout_text", {"line": line})
                 continue
 
@@ -163,7 +167,10 @@ class PiRpcProcess:
         assert self.process is not None
         assert self.process.stderr is not None
         for line in self.process.stderr:
-            self._emit("stderr", {"line": line.rstrip("\n")})
+            stripped = line.rstrip("\n")
+            if stripped:
+                logger.warning("pi RPC stderr: %s", stripped[:500])
+            self._emit("stderr", {"line": stripped})
 
     def send_command(self, command: dict[str, Any], *, timeout: float) -> dict[str, Any]:
         if self.process is None or self.process.stdin is None:
@@ -185,6 +192,7 @@ class PiRpcProcess:
         if not pending.event.wait(timeout):
             with self._lock:
                 self._pending.pop(str(request_id), None)
+            logger.error("pi RPC timeout after %.1fs for command=%s", timeout, command.get("type"))
             raise PiRpcProcessError(f"timed out waiting for response to command `{command.get('type')}`")
         if pending.error:
             raise PiRpcProcessError(pending.error)

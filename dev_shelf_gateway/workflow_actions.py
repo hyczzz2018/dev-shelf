@@ -1,26 +1,19 @@
 from __future__ import annotations
 
-import json
-import sys
 from pathlib import Path
 from typing import Any
 
+from dev_shelf import manifest_executor
+from dev_shelf import router
+from dev_shelf import run_files
+from dev_shelf import runner
+from dev_shelf import state_updater
+from dev_shelf import validate_run as validator
+from dev_shelf._json import dump_json
+from dev_shelf._json import load_json as _load_json
+
 
 DEV_SHELF_ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS_DIR = DEV_SHELF_ROOT / "scripts"
-for path in [str(DEV_SHELF_ROOT), str(SCRIPTS_DIR)]:
-    if path in sys.path:
-        sys.path.remove(path)
-    sys.path.insert(0, path)
-
-import dev_shelf_manifest_executor as manifest_executor  # noqa: E402
-import dev_shelf_router as router  # noqa: E402
-import dev_shelf_run_files as run_files  # noqa: E402
-import dev_shelf_runner as runner  # noqa: E402
-import dev_shelf_state_updater as state_updater  # noqa: E402
-import dev_shelf_validate_run as validator  # noqa: E402
-
-
 WORKFLOW_ACTION_SCHEMA_VERSION = "1.0"
 EXECUTION_PACKET_NAME = "execution-packet.json"
 
@@ -30,18 +23,10 @@ class WorkflowActionError(ValueError):
 
 
 def load_json(path: Path) -> dict[str, Any]:
-    with path.open("r", encoding="utf-8") as fh:
-        data = json.load(fh)
+    data = _load_json(path)
     if not isinstance(data, dict):
         raise WorkflowActionError(f"JSON root must be an object: {path}")
     return data
-
-
-def dump_json(data: dict[str, Any], *, pretty: bool = True) -> str:
-    kwargs: dict[str, Any] = {"ensure_ascii": False}
-    if pretty:
-        kwargs["indent"] = 2
-    return json.dumps(data, **kwargs)
 
 
 def infer_run_dir(candidate_path: Path) -> Path | None:
@@ -179,7 +164,7 @@ def apply_gateway_candidate(
     selected_candidate = select_candidate(payload, index=index, candidate_id=candidate_id)
     event = validate_selected_candidate(selected_candidate)
     resolved_run_state_path = resolve_run_state_path(resolved_candidate_path, run_state_path)
-    run_state = state_updater.load_json(resolved_run_state_path)
+    run_state = load_json(resolved_run_state_path)
     updated_state = state_updater.apply_event(run_state, event)
 
     event_path = None
@@ -189,7 +174,7 @@ def apply_gateway_candidate(
         if run_dir is None:
             raise WorkflowActionError("--run-state must point to runs/<run_id>/run-state.json when applying")
         event_path = run_files.write_event(run_dir, event, pretty=True)
-        resolved_run_state_path.write_text(state_updater.dump_json(updated_state, True) + "\n", encoding="utf-8")
+        resolved_run_state_path.write_text(dump_json(updated_state, pretty=True) + "\n", encoding="utf-8")
         status = "applied"
 
     result: dict[str, Any] = {
@@ -213,7 +198,7 @@ def route_run_state(*, run_state_path: Path, manifests_dir: Path | None = None) 
         raise WorkflowActionError(f"run state not found: {resolved_run_state_path}")
     if not resolved_manifests_dir.exists():
         raise WorkflowActionError(f"manifests dir not found: {resolved_manifests_dir}")
-    run_state = router.load_json(resolved_run_state_path)
+    run_state = load_json(resolved_run_state_path)
     manifests = router.load_manifests(resolved_manifests_dir)
     route = router.route_run_state(run_state, manifests)
     return {
@@ -237,7 +222,7 @@ def write_next_packet(*, run_state_path: Path, manifests_dir: Path | None = None
     if run_dir is None:
         raise WorkflowActionError("run-state must point to runs/<run_id>/run-state.json")
 
-    run_state = runner.load_json(resolved_run_state_path)
+    run_state = load_json(resolved_run_state_path)
     outcome = runner.build_cycle(run_state, resolved_manifests_dir, applied_events=[])
     runner.persist_auto_events(resolved_run_state_path, outcome)
     packet_json_path, packet_markdown_path = run_files.write_packet_pair(
@@ -274,7 +259,7 @@ def continue_enter_stage(
         raise WorkflowActionError(f"manifests dir not found: {resolved_manifests_dir}")
 
     resolved_packet_path = resolve_execution_packet_path(resolved_run_state_path, packet_path)
-    run_state = state_updater.load_json(resolved_run_state_path)
+    run_state = load_json(resolved_run_state_path)
     packet = load_json(resolved_packet_path)
     event = validate_enter_stage_packet(
         run_state=run_state,
@@ -301,7 +286,7 @@ def continue_enter_stage(
         if outcome.auto_events:
             runner.persist_auto_events(resolved_run_state_path, outcome)
         else:
-            resolved_run_state_path.write_text(runner.dump_json(outcome.run_state, True) + "\n", encoding="utf-8")
+            resolved_run_state_path.write_text(dump_json(outcome.run_state, pretty=True) + "\n", encoding="utf-8")
         packet_json_path, packet_markdown_path = run_files.write_packet_pair(
             run_dir,
             outcome.result["execution_packet"],

@@ -6,10 +6,8 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS_DIR = ROOT / "scripts"
-sys.path.insert(0, str(SCRIPTS_DIR))
 
-import dev_shelf_action_policy as action_policy  # noqa: E402
+import dev_shelf.action_policy as action_policy
 
 
 def base_state() -> dict:

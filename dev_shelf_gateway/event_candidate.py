@@ -6,12 +6,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from dev_shelf._time import utc_now
+
 if __package__ in {None, ""}:
     from artifact_result import GatewayArtifactResult
-    from runtime_event_sink import utc_now
 else:
     from .artifact_result import GatewayArtifactResult
-    from .runtime_event_sink import utc_now
 
 
 EVENT_CANDIDATE_SCHEMA_VERSION = "1.0"

@@ -8,15 +8,13 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS_DIR = ROOT / "scripts"
-sys.path.insert(0, str(SCRIPTS_DIR))
 
-import dev_shelf_init_run as init_run  # noqa: E402
-import dev_shelf_manifest_executor as executor  # noqa: E402
-import dev_shelf_router as router  # noqa: E402
-import dev_shelf_state_updater as updater  # noqa: E402
-import dev_shelf_validate_run as validate_run  # noqa: E402
-import dev_shelf_workspace as workspace_contract  # noqa: E402
+import dev_shelf.init_run as init_run
+import dev_shelf.manifest_executor as executor
+import dev_shelf.router as router
+import dev_shelf.state_updater as updater
+import dev_shelf.validate_run as validate_run
+import dev_shelf.workspace as workspace_contract
 
 
 MANIFESTS_DIR = ROOT / "schemas" / "manifests"
@@ -337,6 +335,35 @@ class WorkspaceContractTests(unittest.TestCase):
             state["human_gates"] = [
                 workspace_contract.workspace_gate(status="approved", note="workspace 已确认。")
             ]
+
+            result = router.route_run_state(state, router.load_manifests(MANIFESTS_DIR))
+
+        self.assertEqual(result["decision_type"], "run_manifest")
+        self.assertEqual(result["target"], "template.existing-project-analysis")
+
+    def test_router_retries_rejected_existing_project_analysis_before_playbook(self) -> None:
+        with tempfile.TemporaryDirectory() as tempdir:
+            project_path = Path(tempdir) / "demo-app"
+            project_path.mkdir()
+            (project_path / "src").mkdir()
+            state = base_state(project_path)
+            state["workspace"]["confirmation_status"] = "confirmed"
+            state["workspace"]["confirmed_by"] = "human"
+            state["workspace"]["confirmed_at"] = "2026-04-22T00:01:00Z"
+            state["human_gates"] = [
+                workspace_contract.workspace_gate(status="approved", note="workspace 已确认。"),
+                {
+                    "gate_id": "existing_project_analysis_approval",
+                    "label": "现有项目分析人工确认",
+                    "required_for_stage": "spec_drafting",
+                    "status": "rejected",
+                    "owner": "developer",
+                },
+            ]
+            for artifact in state["artifacts"]:
+                if artifact["artifact_id"] == "existing_project_analysis":
+                    artifact["status"] = "rejected"
+                    artifact["path"] = "docs/demo/existing-project-analysis.md"
 
             result = router.route_run_state(state, router.load_manifests(MANIFESTS_DIR))
 

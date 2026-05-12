@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+import logging
 import re
+import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
 if __package__ in {None, ""}:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from artifact_result import ArtifactResultCollector, ArtifactResultError
     from context_materializer import ContextMaterializer, ContextMaterializerError, MaterializedContext
     from event_candidate import EventCandidateBuilder, EventCandidateError
@@ -23,12 +26,12 @@ else:
     from .prompt_builder import build_prompt
     from .runtime_event_sink import RuntimeEventSink, utc_now
 
+logger = logging.getLogger(__name__)
+
+
+from dev_shelf.config import config as _ds_config
 
 PI_ACCOUNT_ENV_VAR = "PI_CODING_AGENT_DIR"
-PI_ACCOUNT_DIRS = {
-    "default": ".pi/agent",
-    "main": ".pi/agent",
-}
 PI_ACCOUNT_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
 
 
@@ -77,7 +80,7 @@ def resolve_account_dir(account: str | None, account_dir: Path | str | None) -> 
         resolved_account_dir = Path(account_dir).expanduser().resolve()
         resolved_account_name = account_name or "custom"
     elif account_name:
-        mapped = PI_ACCOUNT_DIRS.get(account_name, f".pi/agent-codex-{account_name}")
+        mapped = _ds_config.pi_account_dirs.get(account_name, f".pi/agent-codex-{account_name}")
         resolved_account_dir = (Path.home() / mapped).resolve()
         resolved_account_name = account_name
     else:
@@ -240,6 +243,7 @@ class GatewayRunner:
             raise GatewayRunnerError("either --run-id or --packet-json is required")
 
         account_name, account_dir = resolve_account_dir(config.account, config.account_dir)
+        logger.info("Gateway starting for run=%s provider=%s model=%s", config.run_id, config.provider, config.model)
         packet_adapter = self.packet_adapter_type(config)
 
         try:
@@ -335,6 +339,7 @@ class GatewayRunner:
                     return result
         except (PiRpcProcessError, OSError, ValueError) as exc:
             failure_message = str(exc)
+            logger.error("Gateway run failed for run=%s: %s", config.run_id, exc)
             raise GatewayRunnerError(str(exc)) from exc
         finally:
             process.stop()
@@ -347,9 +352,11 @@ class GatewayRunner:
                     status=finalize_status,
                 )
             except (ArtifactResultError, EventCandidateError, OSError, ValueError) as exc:
+                logger.warning("Gateway artifact collection failed for run=%s: %s", config.run_id, exc)
                 artifact_result_updates = {"artifact_result_error": str(exc)}
 
             if result is not None:
+                logger.info("Gateway completed successfully for run=%s session=%s", config.run_id, sink.gateway_session_id)
                 sink.finalize(
                     status="completed",
                     final_state=result.get("final_state"),
@@ -357,6 +364,7 @@ class GatewayRunner:
                     **artifact_result_updates,
                 )
             else:
+                logger.error("Gateway failed for run=%s: %s", config.run_id, failure_message)
                 sink.finalize(
                     status="failed",
                     error=failure_message or "gateway run did not complete",
