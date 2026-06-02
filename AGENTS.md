@@ -9,3 +9,5 @@
 - `docs/DOCUMENT_INDEX.md`
 
 改动完成后，按 `docs/AI_WORKING_RULES.md` 的改后汇报清单说明入口、状态流和文档归属是否变化。
+
+每次改动完成后，必须自动提交，并推送到远程仓库。
